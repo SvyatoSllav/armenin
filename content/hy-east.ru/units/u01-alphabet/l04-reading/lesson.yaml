@@ -1,0 +1,103 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l04-reading
+unverified: true
+exercises:
+- type: choice
+  prompt: Как читается ո в начале слова ոչ?
+  options:
+  - '[vo]'
+  - '[o]'
+  - '[u]'
+  - '[jo]'
+  correct_idx: 0
+  explain: В начале слова ո читается [vo], в середине — просто [o].
+  id: l04-reading-ex01
+- type: choice
+  prompt: Где ставится армянский вопросительный знак ՞?
+  options:
+  - Над ударным гласным вопросительного слова
+  - В конце предложения
+  - В начале предложения
+  - После глагола
+  correct_idx: 0
+  explain: 'Знак ставится внутри слова, к которому относится вопрос: Ինչպե՞ս։'
+  id: l04-reading-ex02
+- type: choice
+  prompt: Что значит «որդի»?
+  options:
+  - минута
+  - сын
+  - солнце
+  - радио
+  correct_idx: 1
+  id: l04-reading-ex03
+- type: choice
+  prompt: Что значит «ջուր»?
+  options:
+  - сын
+  - страна
+  - вода
+  - привет
+  correct_idx: 2
+  id: l04-reading-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: բեռ
+    b: груз
+  - a: արև
+    b: солнце
+  - a: ուրախ
+    b: радостный
+  - a: որդի
+    b: сын
+  id: l04-reading-ex05
+- type: type_answer
+  prompt: Как по-армянски «страна»?
+  accepted:
+  - երկիր
+  keyboard: target
+  explain: երկիր [j e r k i r]
+  id: l04-reading-ex06
+- type: type_answer
+  prompt: Как по-армянски «минута»?
+  accepted:
+  - րոպե
+  keyboard: target
+  explain: րոպե [ɹ o p e]
+  id: l04-reading-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-360396c2e5.wav
+  accepted:
+  - բեռ
+  explain: բեռ — груз
+  id: l04-reading-ex08
+- type: cloze
+  sentence: Ես {gap} եմ։
+  accepted:
+  - ուրախ
+  hint: радостный
+  id: l04-reading-ex09
+- type: word_bank
+  prompt_l1: Принеси воду.
+  tokens:
+  - Բեր
+  - ջուրը
+  - բեր
+  answer:
+  - Բեր
+  - ջուրը
+  id: l04-reading-ex10
+- type: speak
+  text: Բեր ջուրը։
+  prompt: Принеси воду.
+  min_ok_share: 0.7
+  audio_ref: a-6d722b9d2e.wav
+  id: l04-reading-ex11
+- type: speak
+  text: Մի րոպե սպասիր։
+  prompt: Подожди минуту.
+  min_ok_share: 0.7
+  audio_ref: a-661417c8ce.wav
+  id: l04-reading-ex12

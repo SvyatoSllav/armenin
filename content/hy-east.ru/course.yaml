@@ -1,0 +1,81 @@
+# СЛОЙ 2 — курс языка. Ссылается на слой 1 по id функций и на слой 3
+# (карту контрастов) по target_contrasts. Объём v1 по плану: 6 юнитов, 24 урока.
+course: hy-east.ru
+pack: hy-east
+l1: ru
+title: "Восточноармянский с нуля"
+
+units:
+  - id: u01-alphabet
+    title: "Буквы и звуки"
+    function_refs: [f-decode-script]
+    target_contrasts: [aspirated-p, plain-p, aspirated-t, plain-t, aspirated-k, plain-k]
+    lessons:
+      - id: l01-vowels
+        title: "Гласные и первые согласные"
+        grammar_goal: "Алфавит, чтение как пишется, ударение на последнем слоге"
+        target_words: 12
+      - id: l02-stops
+        title: "Тройной ряд смычных"
+        grammar_goal: "բ / պ / փ и դ / տ / թ: звонкий, глухой, придыхательный"
+        target_words: 12
+      - id: l03-consonants
+        title: "Остальные согласные"
+        grammar_goal: "գ/կ/ք, ձ/ծ/ց, ջ/ճ/չ и горловые խ, ղ, հ"
+        target_words: 14
+      - id: l04-reading
+        title: "Чтение целиком"
+        grammar_goal: "ու, начальные ե и ո, буква և, различие ռ и ր"
+        target_words: 12
+
+  - id: u02-greeting
+    title: "Знакомство"
+    function_refs: [f-greeting, f-introduce-self, f-basic-questions]
+    target_contrasts: [glottal-h, uvular-kh, schwa]
+    lessons:
+      - id: l01-hello
+        title: "Приветствие"
+        grammar_goal: "Формулы приветствия и вежливости, ты и Вы"
+        target_words: 12
+      - id: l02-name
+        title: "Как тебя зовут"
+        grammar_goal: "Притяжательные իմ / քո и конструкция «имя есть»"
+        target_words: 11
+      - id: l03-to-be
+        title: "Глагол «быть»"
+        grammar_goal: "Полное спряжение եմ / ես / է / ենք / եք / են"
+        target_words: 11
+      - id: l04-questions
+        title: "Простые вопросы"
+        grammar_goal: "Вопросительные слова и знак ՞ внутри слова"
+        target_words: 12
+
+  # Юниты ниже — план курса (F5.2: уроки пишутся по ходу собственного обучения).
+  # Черновики порождает scripts/draft_lesson.py, вычитка снимает флаг unverified.
+  - id: u03-daily
+    title: "Повседневное"
+    function_refs: [f-present-action, f-daily-routine]
+    target_contrasts: [aspirated-t, aspirated-p, trill-r, tap-r]
+    planned_lessons: 4
+    lessons: []
+
+  - id: u04-food
+    title: "Еда и кафе"
+    function_refs: [f-order-food, f-shopping]
+    target_contrasts: [aspirated-ts, plain-ts, aspirated-tsh, plain-tsh]
+    planned_lessons: 4
+    lessons: []
+
+  - id: u05-city
+    title: "Город и дорога"
+    function_refs: [f-directions, f-describe-place]
+    target_contrasts: [uvular-gh, uvular-kh, clear-l]
+    planned_lessons: 4
+    lessons: []
+
+  - id: u06-past
+    title: "Что было вчера"
+    function_refs: [f-past-simple-narration, f-plans]
+    target_contrasts: [trill-r, tap-r, schwa]
+    planned_lessons: 4
+    lessons: []

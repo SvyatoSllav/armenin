@@ -1,0 +1,103 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l01-hello
+unverified: true
+exercises:
+- type: choice
+  prompt: Как поздороваться с незнакомым пожилым человеком?
+  options:
+  - Բարև Ձեզ
+  - Բարև
+  - Ցտեսություն
+  - Ինչպե՞ս ես
+  correct_idx: 0
+  explain: Ձեզ — форма «Вам»; «Բարև» без него звучит как «привет» на «ты».
+  id: l01-hello-ex01
+- type: choice
+  prompt: Что буквально значит «Բարի լույս»?
+  options:
+  - Доброго света
+  - Доброго дня
+  - Добро пожаловать
+  - Спокойной ночи
+  correct_idx: 0
+  explain: լույս — свет; так строится армянское «доброе утро».
+  id: l01-hello-ex02
+- type: choice
+  prompt: Что значит «այո»?
+  options:
+  - добрый
+  - плохо, плохой
+  - спасибо
+  - да
+  correct_idx: 3
+  id: l01-hello-ex03
+- type: choice
+  prompt: Что значит «խնդրեմ»?
+  options:
+  - да
+  - пожалуйста
+  - хорошо, хороший
+  - привет
+  correct_idx: 1
+  id: l01-hello-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: ոչ
+    b: нет
+  - a: խնդրեմ
+    b: пожалуйста
+  - a: լավ
+    b: хорошо, хороший
+  - a: բարի
+    b: добрый
+  id: l01-hello-ex05
+- type: type_answer
+  prompt: Как по-армянски «пожалуйста»?
+  accepted:
+  - խնդրեմ
+  keyboard: target
+  explain: խնդրեմ [χ n d ɹ e m]
+  id: l01-hello-ex06
+- type: type_answer
+  prompt: Как по-армянски «хорошо, хороший»?
+  accepted:
+  - լավ
+  keyboard: target
+  explain: լավ [l a v]
+  id: l01-hello-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-e375afbf3e.wav
+  accepted:
+  - խնդրեմ
+  explain: խնդրեմ — пожалуйста
+  id: l01-hello-ex08
+- type: cloze
+  sentence: Բարի {gap}։
+  accepted:
+  - լույս
+  hint: свет
+  id: l01-hello-ex09
+- type: word_bank
+  prompt_l1: Здравствуйте.
+  tokens:
+  - Բարև
+  - շնորհակալություն
+  - Ձեզ
+  answer:
+  - Բարև
+  - Ձեզ
+  id: l01-hello-ex10
+- type: speak
+  text: Բարև Ձեզ։
+  prompt: Здравствуйте.
+  min_ok_share: 0.7
+  audio_ref: a-84f44939a3.wav
+  id: l01-hello-ex11
+- type: speak
+  text: Լավ եմ, շնորհակալություն։
+  prompt: Хорошо, спасибо.
+  min_ok_share: 0.7
+  audio_ref: a-7e9510d07d.wav
+  id: l01-hello-ex12

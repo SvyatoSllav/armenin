@@ -1,0 +1,105 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l03-consonants
+unverified: true
+exercises:
+- type: choice
+  prompt: Чем ղ отличается от խ?
+  options:
+  - ղ произносится с голосом, խ — без
+  - ղ мягче
+  - ղ произносится губами
+  - Ничем
+  correct_idx: 0
+  explain: Место образования одно и то же — увулярное; разница только в участии голоса.
+  id: l03-consonants-ex01
+- type: choice
+  prompt: Что значит հոտ?
+  options:
+  - запах
+  - трава
+  - хлеб
+  - вода
+  correct_idx: 0
+  explain: խոտ — трава, հոտ — запах. Минимальная пара на հ / խ.
+  id: l03-consonants-ex02
+- type: choice
+  prompt: Что значит «ջուր»?
+  options:
+  - книга
+  - трава
+  - вода
+  - дерево
+  correct_idx: 2
+  id: l03-consonants-ex03
+- type: choice
+  prompt: Что значит «քար»?
+  options:
+  - хлеб
+  - камень
+  - соль
+  - злой
+  correct_idx: 1
+  id: l03-consonants-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: հաց
+    b: хлеб
+  - a: ճաշ
+    b: обед
+  - a: աղ
+    b: соль
+  - a: ծառ
+    b: дерево
+  id: l03-consonants-ex05
+- type: type_answer
+  prompt: Как по-армянски «обед»?
+  accepted:
+  - ճաշ
+  keyboard: target
+  explain: ճաշ [tʃ a ʃ]
+  id: l03-consonants-ex06
+- type: type_answer
+  prompt: Как по-армянски «женщина»?
+  accepted:
+  - կին
+  keyboard: target
+  explain: կին [k i n]
+  id: l03-consonants-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-3474b98c4c.wav
+  accepted:
+  - ճաշ
+  explain: ճաշ — обед
+  id: l03-consonants-ex08
+- type: cloze
+  sentence: Այսօր {gap} է։
+  accepted:
+  - ցուրտ
+  hint: холодный, холодно
+  id: l03-consonants-ex09
+- type: word_bank
+  prompt_l1: Я хочу воды.
+  tokens:
+  - եմ
+  - Ջուր
+  - ուզում
+  - հոտ
+  answer:
+  - Ջուր
+  - եմ
+  - ուզում
+  id: l03-consonants-ex10
+- type: speak
+  text: Ջուր եմ ուզում։
+  prompt: Я хочу воды.
+  min_ok_share: 0.7
+  audio_ref: a-a6353ca9a1.wav
+  id: l03-consonants-ex11
+- type: speak
+  text: Հացը թարմ է։
+  prompt: Хлеб свежий.
+  min_ok_share: 0.7
+  audio_ref: a-51cde01a86.wav
+  id: l03-consonants-ex12

@@ -1,0 +1,107 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l02-name
+unverified: true
+exercises:
+- type: choice
+  prompt: Как дословно переводится «Ի՞նչ է քո անունը»?
+  options:
+  - Что есть твоё имя
+  - Как зовут тебя
+  - Кто ты
+  - Чьё это имя
+  correct_idx: 0
+  explain: Армянский спрашивает «что», а не «как» — и использует «имя», а не глагол «звать».
+  id: l02-name-ex01
+- type: choice
+  prompt: Что означает окончание -ը в слове անունը?
+  options:
+  - Определённый артикль
+  - Множественное число
+  - Прошедшее время
+  - Родительный падеж
+  correct_idx: 0
+  explain: -ը (после гласного -ն) — определённый артикль, он приклеивается к концу слова.
+  id: l02-name-ex02
+- type: choice
+  prompt: Что значит «ձեր»?
+  options:
+  - друг
+  - ваш, Ваш
+  - что
+  - госпожа
+  correct_idx: 1
+  id: l02-name-ex03
+- type: choice
+  prompt: Что значит «քո»?
+  options:
+  - госпожа
+  - твой
+  - мой
+  - приятный
+  correct_idx: 1
+  id: l02-name-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: պարոն
+    b: господин
+  - a: հաճելի
+    b: приятный
+  - a: տիկին
+    b: госпожа
+  - a: անուն
+    b: имя
+  id: l02-name-ex05
+- type: type_answer
+  prompt: Как по-армянски «друг»?
+  accepted:
+  - ընկեր
+  keyboard: target
+  explain: ընկեր [ə n k e r]
+  id: l02-name-ex06
+- type: type_answer
+  prompt: Как по-армянски «ваш, Ваш»?
+  accepted:
+  - ձեր
+  keyboard: target
+  explain: ձեր [dz e r]
+  id: l02-name-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-101da6b261.wav
+  accepted:
+  - անուն
+  explain: անուն — имя
+  id: l02-name-ex08
+- type: cloze
+  sentence: Շատ {gap} է։
+  accepted:
+  - հաճելի
+  hint: приятный
+  id: l02-name-ex09
+- type: word_bank
+  prompt_l1: Меня зовут Ани.
+  tokens:
+  - Անի
+  - Իմ
+  - անունը
+  - է
+  - պարոն
+  answer:
+  - Իմ
+  - անունը
+  - Անի
+  - է
+  id: l02-name-ex10
+- type: speak
+  text: Իմ անունը Անի է։
+  prompt: Меня зовут Ани.
+  min_ok_share: 0.7
+  audio_ref: a-69b7d0b0a6.wav
+  id: l02-name-ex11
+- type: speak
+  text: Շատ հաճելի է։
+  prompt: Очень приятно.
+  min_ok_share: 0.7
+  audio_ref: a-944dec0d31.wav
+  id: l02-name-ex12

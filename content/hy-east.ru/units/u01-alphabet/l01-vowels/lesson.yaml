@@ -1,0 +1,101 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l01-vowels
+unverified: true
+exercises:
+- type: choice
+  prompt: Сколько звуков даёт сочетание ու?
+  options:
+  - Один — [u]
+  - Два — [ов]
+  - Два — [оу]
+  - Зависит от места в слове
+  correct_idx: 0
+  explain: 'ու — диграф: две буквы, один звук [u]. В подсветке разбора он всегда выделяется целиком.'
+  id: l01-vowels-ex01
+- type: choice
+  prompt: На какой слог падает ударение в слове բարև?
+  options:
+  - На последний
+  - На первый
+  - На предпоследний
+  - Ударения нет
+  correct_idx: 0
+  explain: В армянском ударение почти всегда на последнем слоге.
+  id: l01-vowels-ex02
+- type: choice
+  prompt: Что значит «երկու»?
+  options:
+  - не (при запрете); один
+  - дом
+  - два
+  - это
+  correct_idx: 2
+  id: l01-vowels-ex03
+- type: choice
+  prompt: Что значит «նա»?
+  options:
+  - я
+  - три
+  - он, она
+  - один
+  correct_idx: 2
+  id: l01-vowels-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: նա
+    b: он, она
+  - a: ես
+    b: я
+  - a: սա
+    b: это
+  - a: տուն
+    b: дом
+  id: l01-vowels-ex05
+- type: type_answer
+  prompt: Как по-армянски «три»?
+  accepted:
+  - երեք
+  keyboard: target
+  explain: երեք [j e ɹ e kʰ]
+  id: l01-vowels-ex06
+- type: type_answer
+  prompt: Как по-армянски «я»?
+  accepted:
+  - ես
+  keyboard: target
+  explain: ես [j e s]
+  id: l01-vowels-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-e91d324e6d.wav
+  accepted:
+  - մեկ
+  explain: մեկ — один
+  id: l01-vowels-ex08
+- type: cloze
+  sentence: Ես {gap} եմ։
+  accepted:
+  - լավ
+  hint: хороший, хорошо
+  id: l01-vowels-ex09
+- type: word_bank
+  prompt_l1: Это мой дом.
+  tokens:
+  - տունն
+  - իմ
+  - Սա
+  - մի
+  - է
+  answer:
+  - Սա
+  - իմ
+  - տունն
+  - է
+  id: l01-vowels-ex10
+- type: speak
+  text: Սա իմ տունն է։
+  prompt: Это мой дом.
+  min_ok_share: 0.7
+  audio_ref: a-b34aa405ac.wav
+  id: l01-vowels-ex11

@@ -1,0 +1,105 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l03-to-be
+unverified: true
+exercises:
+- type: choice
+  prompt: Где в армянском предложении стоит глагол-связка?
+  options:
+  - После сказуемого, обычно в конце
+  - В начале
+  - Перед подлежащим
+  - Она не нужна
+  correct_idx: 0
+  explain: «Ես ուսանող եմ» — дословно «я студент есть». Связка обязательна и идёт последней.
+  id: l03-to-be-ex01
+- type: choice
+  prompt: Как сказать «я не студент»?
+  options:
+  - Ես ուսանող չեմ
+  - Ես չ ուսանող եմ
+  - Ոչ ես ուսանող եմ
+  - Ես ուսանող ոչ եմ
+  correct_idx: 0
+  explain: 'Отрицание образуется приставкой չ- у самой связки: եմ → չեմ.'
+  id: l03-to-be-ex02
+- type: choice
+  prompt: Что значит «եմ»?
+  options:
+  - ты есть (связка)
+  - вы есть (связка)
+  - мы есть (связка)
+  - я есть (связка)
+  correct_idx: 3
+  id: l03-to-be-ex03
+- type: choice
+  prompt: Что значит «դուք»?
+  options:
+  - вы
+  - они есть (связка)
+  - здесь
+  - я есть (связка)
+  correct_idx: 0
+  id: l03-to-be-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: այստեղ
+    b: здесь
+  - a: եմ
+    b: я есть (связка)
+  - a: եք
+    b: вы есть (связка)
+  - a: է
+    b: он/она есть (связка)
+  id: l03-to-be-ex05
+- type: type_answer
+  prompt: Как по-армянски «вы»?
+  accepted:
+  - դուք
+  keyboard: target
+  explain: դուք [d u kʰ]
+  id: l03-to-be-ex06
+- type: type_answer
+  prompt: Как по-армянски «вы есть (связка)»?
+  accepted:
+  - եք
+  keyboard: target
+  explain: եք [e kʰ]
+  id: l03-to-be-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-868aa369f1.wav
+  accepted:
+  - եք
+  explain: եք — вы есть (связка)
+  id: l03-to-be-ex08
+- type: cloze
+  sentence: Դու լավ {gap}։
+  accepted:
+  - ես
+  hint: ты есть (связка)
+  id: l03-to-be-ex09
+- type: word_bank
+  prompt_l1: Я студент.
+  tokens:
+  - ուսանող
+  - Ես
+  - եմ
+  - ենք
+  answer:
+  - Ես
+  - ուսանող
+  - եմ
+  id: l03-to-be-ex10
+- type: speak
+  text: Ես ուսանող եմ։
+  prompt: Я студент.
+  min_ok_share: 0.7
+  audio_ref: a-0d49f8774c.wav
+  id: l03-to-be-ex11
+- type: speak
+  text: Նա այստեղ չէ։
+  prompt: Его здесь нет.
+  min_ok_share: 0.7
+  audio_ref: a-d9a126ebf0.wav
+  id: l03-to-be-ex12

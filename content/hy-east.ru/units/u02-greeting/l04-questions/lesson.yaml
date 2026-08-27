@@ -1,0 +1,101 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l04-questions
+unverified: true
+exercises:
+- type: choice
+  prompt: Как спросить «откуда ты»?
+  options:
+  - Որտեղի՞ց ես
+  - Որտե՞ղ ես
+  - Ինչու՞ ես
+  - Ո՞վ ես
+  correct_idx: 0
+  explain: 'Окончание -ից значит «из»: որտեղ (где) → որտեղից (откуда).'
+  id: l04-questions-ex01
+- type: choice
+  prompt: Из чего состоит форма «ապրում եմ»?
+  options:
+  - Причастие + связка «есть»
+  - Корень + окончание лица
+  - Приставка + глагол
+  - Два глагола подряд
+  correct_idx: 0
+  explain: 'Настоящее время армянского — аналитическое: причастие на -ում плюс связка.'
+  id: l04-questions-ex02
+- type: choice
+  prompt: Что значит «ապրել»?
+  options:
+  - русский язык
+  - когда
+  - жить
+  - армянский язык
+  correct_idx: 2
+  id: l04-questions-ex03
+- type: choice
+  prompt: Что значит «ինչու»?
+  options:
+  - Армения
+  - город
+  - армянский язык
+  - почему
+  correct_idx: 3
+  id: l04-questions-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: ռուսերեն
+    b: русский язык
+  - a: աշխատել
+    b: работать
+  - a: որտեղ
+    b: где
+  - a: ապրել
+    b: жить
+  id: l04-questions-ex05
+- type: type_answer
+  prompt: Как по-армянски «кто»?
+  accepted:
+  - ով
+  keyboard: target
+  explain: ով [o v]
+  id: l04-questions-ex06
+- type: type_answer
+  prompt: Как по-армянски «Армения»?
+  accepted:
+  - Հայաստան
+  keyboard: target
+  explain: Հայաստան [h aɪ a s t a n]
+  id: l04-questions-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-2d90134715.wav
+  accepted:
+  - ինչու
+  explain: ինչու — почему
+  id: l04-questions-ex08
+- type: word_bank
+  prompt_l1: Я учу армянский.
+  tokens:
+  - Հայաստան
+  - հայերեն
+  - սովորում
+  - եմ
+  - Ես
+  answer:
+  - Ես
+  - հայերեն
+  - եմ
+  - սովորում
+  id: l04-questions-ex09
+- type: speak
+  text: Ես հայերեն եմ սովորում։
+  prompt: Я учу армянский.
+  min_ok_share: 0.7
+  audio_ref: a-0cfacc17d0.wav
+  id: l04-questions-ex10
+- type: speak
+  text: Որտե՞ղ ես ապրում։
+  prompt: Где ты живёшь?
+  min_ok_share: 0.7
+  audio_ref: a-b9da9795c5.wav
+  id: l04-questions-ex11

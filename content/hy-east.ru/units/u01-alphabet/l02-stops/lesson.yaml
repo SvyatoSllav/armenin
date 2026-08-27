@@ -1,0 +1,107 @@
+# Черновик автора; армянские примеры не вычитаны носителем.
+lesson: l02-stops
+unverified: true
+exercises:
+- type: choice
+  prompt: Какая буква требует заметного выдоха после размыкания?
+  options:
+  - փ
+  - պ
+  - բ
+  - все три одинаково
+  correct_idx: 0
+  explain: փ — придыхательный ряд. պ произносится без выдоха, բ — со звонким голосом.
+  id: l02-stops-ex01
+- type: choice
+  prompt: Что значит թաս?
+  options:
+  - чаша
+  - урок
+  - десять
+  - стена
+  correct_idx: 0
+  explain: դաս — урок, տաս — десять, թաս — чаша. Разница только в первом звуке.
+  id: l02-stops-ex02
+- type: choice
+  prompt: Что значит «պահ»?
+  options:
+  - вещь, дело
+  - дом
+  - миг, момент
+  - деньги
+  correct_idx: 2
+  id: l02-stops-ex03
+- type: choice
+  prompt: Что значит «դաս»?
+  options:
+  - миг, момент
+  - урок
+  - деньги
+  - закрывать
+  correct_idx: 1
+  id: l02-stops-ex04
+- type: match_pairs
+  prompt: Соедините слова с переводом
+  pairs:
+  - a: փակել
+    b: закрывать
+  - a: բահ
+    b: лопата
+  - a: տաս
+    b: десять
+  - a: դաս
+    b: урок
+  id: l02-stops-ex05
+- type: type_answer
+  prompt: Как по-армянски «дверь»?
+  accepted:
+  - դուռ
+  keyboard: target
+  explain: դուռ [d u r]
+  id: l02-stops-ex06
+- type: type_answer
+  prompt: Как по-армянски «чаша»?
+  accepted:
+  - թաս
+  keyboard: target
+  explain: թաս [tʰ a s]
+  id: l02-stops-ex07
+- type: listen_type
+  prompt: Запишите услышанное слово
+  audio_ref: a-d63da99238.wav
+  accepted:
+  - բան
+  explain: բան — вещь, дело
+  id: l02-stops-ex08
+- type: cloze
+  sentence: Ես {gap} եմ ուզում։
+  accepted:
+  - թեյ
+  hint: чай
+  id: l02-stops-ex09
+- type: word_bank
+  prompt_l1: Я хочу чай.
+  tokens:
+  - Ես
+  - եմ
+  - տաս
+  - ուզում
+  - թեյ
+  answer:
+  - Ես
+  - թեյ
+  - եմ
+  - ուզում
+  id: l02-stops-ex10
+- type: speak
+  text: Ես թեյ եմ ուզում։
+  prompt: Я хочу чай.
+  min_ok_share: 0.7
+  audio_ref: a-a53543df2d.wav
+  id: l02-stops-ex11
+- type: speak
+  text: Փակիր դուռը։
+  prompt: Закрой дверь.
+  min_ok_share: 0.7
+  audio_ref: a-6192ea31cb.wav
+  id: l02-stops-ex12
