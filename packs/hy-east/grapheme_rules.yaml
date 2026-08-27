@@ -1,0 +1,56 @@
+# Буква -> фонема + исключения (L4d, «правило посимвольного маппинга»).
+# Фонемы берутся из eSpeak; спаны букв — отсюда. Расхождение пишется в лог.
+default_one_to_one: true
+
+# Диграфы и позиционные исключения проверяются раньше одиночных букв.
+# position: any | initial | non_initial
+exceptions:
+  - {graphemes: "ու", phones: ["u"], position: any,         note: "две буквы -> одна фонема, спан покрывает обе"}
+  - {graphemes: "և",  phones: ["j","e","v"], position: initial}
+  - {graphemes: "և",  phones: ["e","v"], position: non_initial}
+  - {graphemes: "եւ", phones: ["e","v"], position: any}
+  - {graphemes: "այ", phones: ["aɪ"], position: any,        note: "дифтонг, espeak отдаёт одним символом"}
+  - {graphemes: "ո",  phones: ["v","o"], position: initial}
+  - {graphemes: "ե",  phones: ["j","e"], position: initial}
+
+letters:
+  "ա": "a"
+  "բ": "b"
+  "գ": "ɡ"
+  "դ": "d"
+  "ե": "e"
+  "զ": "z"
+  "է": "e"
+  "ը": "ə"
+  "թ": "tʰ"
+  "ժ": "ʒ"
+  "ի": "i"
+  "լ": "l"
+  "խ": "χ"
+  "ծ": "ts"
+  "կ": "k"
+  "հ": "h"
+  "ձ": "dz"
+  "ղ": "ʀ"
+  "ճ": "tʃ"
+  "մ": "m"
+  "յ": "j"
+  "ն": "n"
+  "շ": "ʃ"
+  "ո": "o"
+  "չ": "tʃʰ"
+  "պ": "p"
+  "ջ": "dʒ"
+  "ռ": "r"
+  "ս": "s"
+  "վ": "v"
+  "տ": "t"
+  "ր": "ɹ"
+  "ց": "tsʰ"
+  "փ": "pʰ"
+  "ք": "kʰ"
+  "օ": "o"
+  "ֆ": "f"
+
+# Символы, не порождающие фонем (спаны к ним не привязываются).
+ignore: " \t\n.,։՝՜՞՛«»\"'()-–—…"

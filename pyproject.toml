@@ -1,0 +1,18 @@
+[project]
+name = "hayeren"
+version = "0.1.0"
+description = "Школа армянского: курс, лексика, звучание, разговор (ru -> hy-east)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "needs_models: требует локальные ML-модели (трек 1/2, MFA)",
+  "needs_corpus: требует корпус Common Voice / EANC в data/corpora",
+  "slow: длительные тесты (бюджеты времени)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

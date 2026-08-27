@@ -1,0 +1,23 @@
+# Ядро приложения (I1). Устанавливается в .venv, НЕ в conda-окружение MFA.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pyyaml>=6.0
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+markdown>=3.5
+
+# обучение/повторения
+fsrs>=6.0            # D-05: планировщик FSRS, не самописный
+
+# речь
+phonemizer>=3.2      # G2P поверх espeak-ng (системная зависимость)
+panphon>=0.20        # матрица признаков для стоимости выравнивания
+praat-parselmouth>=0.4  # интенсивность/гармоничность для VOT
+
+# трек 1 (ASR) и трек 2 (фонемы) — тяжёлые, ставятся отдельно:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install transformers faster-whisper ctranslate2
+# Без них приложение работает: конвейер отдаёт понятную ошибку модели,
+# курс/лексика/ABX/контент не зависят от ML (см. план Ф1–Ф2).

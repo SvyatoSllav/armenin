@@ -1,0 +1,23 @@
+# окружение
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# данные и артефакты (I2: data/ не в git)
+data/
+!data/.gitkeep
+web/node_modules/
+web/dist/
+config.yaml
+
+# калибровка выводится скриптами, не редактируется руками
+packs/*/calibration/*.json
+!packs/*/calibration/*.example.json
+packs/*/models/*
+!packs/*/models/.gitkeep
+
+# внешние процессы
+*.TextGrid
+*.log

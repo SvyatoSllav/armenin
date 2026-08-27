@@ -1,0 +1,51 @@
+# Языковой пакет (L4d / F5.1). Ядро не содержит ничего из этого файла.
+code: hy-east
+name: "Восточноармянский"
+name_native: "Արևելահայերեն"
+script: Armn
+unicode_range: [0x0530, 0x058F]
+version: "0.1.0"
+
+g2p:
+  backend: espeak            # phonemizer/espeak-ng; отдельный голос от западного (hyw)
+  voice: hy
+  with_stress: true
+  strip_stress: true         # алфавит трека 2 не содержит знаков ударения
+  rules: grapheme_rules.yaml
+
+models:
+  phone_recognizer: "facebook/wav2vec2-lv-60-espeak-cv-ft"   # D-07, алфавит = алфавит G2P
+  phone_recognizer_finetuned: null                            # D-09: заполняется, если Ф0 не пройден
+  asr: "Chillarmo/whisper-small-hy-AM-ct2"
+  tts: "facebook/mms-tts-hye"
+  mfa_acoustic: "armenian_cv"
+  mfa_dictionary: "armenian_cv"
+
+files:
+  phonemes: phonemes.yaml
+  xpf_map: xpf_map.yaml
+  grapheme_rules: grapheme_rules.yaml
+  contrasts: "contrasts.{l1}.yaml"
+  minimal_pairs: "minimal_pairs.{l1}.csv"
+  phrases: phrases.yaml
+  topics: topics.yaml
+  thresholds: calibration/thresholds.json
+  native_vot: calibration/native_vot.json
+
+thresholds:
+  default: 0.45              # пока calibration/thresholds.json не построен (F3.6)
+  delta_substitution: 0.2    # F3.2-С2: разность постериоров для вердикта substituted
+
+# Правила нормализации ответов для пары языков (F1.3): в ядре языковых констант нет.
+normalization:
+  ru:
+    fold: { "ё": "е" }
+    strip_edge_punct: ".,!?;:…\"'«»()"
+  hy:
+    fold: { "և": "եւ" }
+    strip_edge_punct: ".,։՝՜՞՛,՚'\"«»()"
+
+corpora:
+  common_voice: "data/corpora/cv-hy-AM"
+  fleurs: "data/corpora/fleurs-hy"
+  frequency_list: "data/corpora/eanc_freq.tsv"

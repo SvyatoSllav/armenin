@@ -1,0 +1,196 @@
+# Слой 3 (D-01): пара языков ru -> hy-east. 17 записей.
+# weight: 5 — ломает смысл слова и звучит грубее всего для носителя.
+# instruction — дословный текст карточки ошибки; LLM его не переписывает (D-16).
+
+- id: aspirated-p
+  target: "pʰ"
+  confused_with: ["p", "b"]
+  weight: 5
+  graphemes: ["փ"]
+  instruction: >
+    После размыкания губ должен пройти заметный выдох, и только потом включается
+    голос. Поднеси ладонь ко рту: при правильном звуке чувствуется толчок воздуха,
+    при русском «п» — почти нет. Русское «п» в слове «пар» — это армянское պ, не փ.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: plain-p
+  target: "p"
+  confused_with: ["b", "pʰ"]
+  weight: 4
+  graphemes: ["պ"]
+  instruction: >
+    Губы размыкаются — и голос включается сразу, без выдоха между ними. Это ровно
+    русское «п» в слове «спор» (после «с» придыхания нет). Ошибка в другую сторону —
+    озвончение: պ не должно превращаться в բ.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: aspirated-t
+  target: "tʰ"
+  confused_with: ["t", "d"]
+  weight: 5
+  graphemes: ["թ"]
+  instruction: >
+    Кончик языка отрывается от альвеол, идёт выдох, и только затем голос. Русское
+    «т» слишком «сухое»: его хватает на տ, но не на թ. Проверка ладонью такая же,
+    как для փ.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: plain-t
+  target: "t"
+  confused_with: ["d", "tʰ"]
+  weight: 4
+  graphemes: ["տ"]
+  instruction: >
+    Смычка размыкается, голос включается сразу. Язык — у альвеол, не у зубов, как
+    в русском «т»: звук чуть выше и суше. Следи, чтобы տ не озвончалось в դ между
+    гласными.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: aspirated-k
+  target: "kʰ"
+  confused_with: ["k", "ɡ"]
+  weight: 5
+  graphemes: ["ք"]
+  instruction: >
+    Задняя часть языка отходит от нёба, проходит выдох, потом голос. Русское «к»
+    в «кот» ближе к կ; для ք выдох надо удлинить сознательно.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: plain-k
+  target: "k"
+  confused_with: ["ɡ", "kʰ"]
+  weight: 4
+  graphemes: ["կ"]
+  instruction: >
+    Как русское «к» в слове «скот»: размыкание и голос без паузы. Не добавляй
+    выдох — иначе слово услышат с ք.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: aspirated-ts
+  target: "tsʰ"
+  confused_with: ["ts", "dz", "s"]
+  weight: 5
+  graphemes: ["ց"]
+  instruction: >
+    Это «ц» с выдохом: сначала слитное [ц], затем заметная струя воздуха до
+    следующего гласного. Русское «ц» без выдоха — это ծ.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: plain-ts
+  target: "ts"
+  confused_with: ["dz", "tsʰ", "s"]
+  weight: 4
+  graphemes: ["ծ"]
+  instruction: >
+    Обычное русское «ц», но короткое и без выдоха. Частая ошибка — превратить его
+    в «с» или, наоборот, добавить придыхание и получить ց.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: aspirated-tsh
+  target: "tʃʰ"
+  confused_with: ["tʃ", "dʒ", "ʃ"]
+  weight: 5
+  graphemes: ["չ"]
+  instruction: >
+    «Ч» с выдохом. Русское «ч» мягкое и без придыхания — оно ближе к ճ. Для չ
+    язык чуть отодвинут назад, после смычки идёт воздух.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: plain-tsh
+  target: "tʃ"
+  confused_with: ["dʒ", "tʃʰ"]
+  weight: 4
+  graphemes: ["ճ"]
+  instruction: >
+    Твёрдое «ч» без выдоха и без мягкости русского «ч». Голос включается сразу
+    после смычки; если добавить воздух — услышат չ.
+  acoustic_cue: vot
+  min_observations: 8
+
+- id: uvular-gh
+  target: "ʀ"
+  confused_with: ["ɡ", "χ", "r", "ɹ"]
+  weight: 4
+  graphemes: ["ղ"]
+  instruction: >
+    Звонкий звук глубоко в горле — как французское «r» или украинское «г»,
+    но не «г» и не «х». Язык лежит внизу, вибрирует маленький язычок.
+    Попробуй тянуть «х» и включить голос, не двигая язык вперёд.
+  acoustic_cue: none
+  min_observations: 8
+
+- id: uvular-kh
+  target: "χ"
+  confused_with: ["h", "k", "x"]
+  weight: 3
+  graphemes: ["խ"]
+  instruction: >
+    Глухой звук из того же места, что ղ, но без голоса — глубже русского «х».
+    Русское «х» произносится ближе к передней части нёба; для խ отодвинь язык назад.
+  acoustic_cue: none
+  min_observations: 8
+
+- id: trill-r
+  target: "r"
+  confused_with: ["ɹ", "ɾ"]
+  weight: 3
+  graphemes: ["ռ"]
+  instruction: >
+    Раскатистое «р» с несколькими ударами кончика языка — как русское «р»
+    в слове «рррад». Если удар один, слово услышат с ր.
+  acoustic_cue: trill
+  min_observations: 8
+
+- id: tap-r
+  target: "ɹ"
+  confused_with: ["r"]
+  weight: 3
+  graphemes: ["ր"]
+  instruction: >
+    Один короткий удар языка, почти как «р» в русском «пора» при быстрой речи.
+    Раскат превращает ր в ռ и меняет слово: բեր («принеси») → բեռ («груз»).
+  acoustic_cue: trill
+  min_observations: 8
+
+- id: glottal-h
+  target: "h"
+  confused_with: ["χ", "x", ""]
+  weight: 2
+  graphemes: ["հ"]
+  instruction: >
+    Лёгкий выдох из гортани, без трения о нёбо — как английское «h» в «hello».
+    Русское «х» здесь звучит слишком твёрдо и превращает հ в խ.
+  acoustic_cue: none
+  min_observations: 8
+
+- id: clear-l
+  target: "l"
+  confused_with: ["ɫ"]
+  weight: 2
+  graphemes: ["լ"]
+  instruction: >
+    Мягкое, «светлое» л: кончик языка у альвеол, спинка не поднимается к нёбу.
+    Русское твёрдое «л» («лапа») звучит для армянского уха как чужой звук —
+    ориентируйся на русское «ль», но чуть твёрже.
+  acoustic_cue: none
+  min_observations: 8
+
+- id: schwa
+  target: "ə"
+  confused_with: ["e", "ɛ", "a", "i"]
+  weight: 2
+  graphemes: ["ը"]
+  instruction: >
+    Очень короткий неясный гласный — как «о» в русском «молоко» (первый слог).
+    Его нельзя произносить как «э» и нельзя проглатывать полностью: он держит слог.
+  acoustic_cue: none
+  min_observations: 8

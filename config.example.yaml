@@ -1,0 +1,47 @@
+# Копия -> config.yaml (в .gitignore). Все пути относительны корню репозитория.
+app:
+  host: "127.0.0.1"
+  port: 8017
+  data_dir: "data"
+  keep_recordings: false        # сквозное ограничение: записи удаляются после разбора
+
+course:
+  pack: "hy-east"
+  course: "hy-east.ru"          # каталог content/<course>
+  l1: "ru"                      # язык объяснений (слой 3 = пара l1 <-> pack)
+  new_cards_per_day: 15         # F2.2
+
+analysis:
+  phone_recognizer: "wav2vec2"       # wav2vec2 | allosaurus | none
+  wav2vec2_model: "facebook/wav2vec2-lv-60-espeak-cv-ft"
+  allosaurus_model: "latest"
+  time_aligner: ["mfa"]              # цепочка; "ctc" — резервный выравниватель по кадрам CTC
+  mfa_command: ["conda", "run", "-n", "mfa", "mfa"]   # D-08: MFA живёт в своём окружении
+  mfa_acoustic: "armenian_cv"
+  mfa_dictionary: "armenian_cv"
+  mfa_timeout_s: 120
+  budget_s: 10                        # F3.2-С4
+  vot: true
+
+asr:
+  backend: "faster-whisper"
+  model: "Chillarmo/whisper-small-hy-AM-ct2"
+  compute_type: "int8"
+  language: "hy"
+
+tts:
+  backend: "mms"                # mms | espeak | none
+  model: "facebook/mms-tts-hye"
+  cache_dir: "data/tts_cache"
+
+llm:
+  base_url: "http://127.0.0.1:11434/v1"
+  api_key_env: "HAYEREN_LLM_KEY"
+  model: "qwen2.5:14b-instruct"
+  timeout_s: 10                 # F4.1-С2
+  max_tokens: 300
+
+dialogue:
+  analysis: "full"              # full | prosody_only (деградация F4.2)
+  silence_ms: 800               # конец реплики
+  history_turns: 8

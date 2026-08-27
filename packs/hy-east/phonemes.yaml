@@ -1,0 +1,50 @@
+# Инвентарь: символ eSpeak <-> отображаемый IPA <-> признаки.
+# Символы сверены с фактическим выводом espeak-ng 1.51 (голос hy).
+# type: v (гласная) | c (согласная); поле display используется только в UI.
+phonemes:
+  # гласные
+  - {espeak: "a",   display: "a",  type: v, features: {height: low, back: central}}
+  - {espeak: "e",   display: "e",  type: v, features: {height: mid, back: front}}
+  - {espeak: "i",   display: "i",  type: v, features: {height: high, back: front}}
+  - {espeak: "o",   display: "o",  type: v, features: {height: mid, back: back, round: true}}
+  - {espeak: "u",   display: "u",  type: v, features: {height: high, back: back, round: true}}
+  - {espeak: "ə",   display: "ə",  type: v, features: {height: mid, back: central, reduced: true}}
+  - {espeak: "aɪ",  display: "aj", type: v, features: {diphthong: true}}
+  # смычные: тройной ряд (звонкий / глухой непридыхательный / придыхательный)
+  - {espeak: "b",   display: "b",  type: c, features: {place: bilabial, manner: stop, voice: true}}
+  - {espeak: "p",   display: "p",  type: c, features: {place: bilabial, manner: stop}}
+  - {espeak: "pʰ",  display: "pʰ", type: c, features: {place: bilabial, manner: stop, aspirated: true}}
+  - {espeak: "d",   display: "d",  type: c, features: {place: alveolar, manner: stop, voice: true}}
+  - {espeak: "t",   display: "t",  type: c, features: {place: alveolar, manner: stop}}
+  - {espeak: "tʰ",  display: "tʰ", type: c, features: {place: alveolar, manner: stop, aspirated: true}}
+  - {espeak: "ɡ",   display: "g",  type: c, features: {place: velar, manner: stop, voice: true}}
+  - {espeak: "k",   display: "k",  type: c, features: {place: velar, manner: stop}}
+  - {espeak: "kʰ",  display: "kʰ", type: c, features: {place: velar, manner: stop, aspirated: true}}
+  # аффрикаты: тот же тройной ряд
+  - {espeak: "dz",  display: "dz", type: c, features: {place: alveolar, manner: affricate, voice: true}}
+  - {espeak: "ts",  display: "ts", type: c, features: {place: alveolar, manner: affricate}}
+  - {espeak: "tsʰ", display: "tsʰ",type: c, features: {place: alveolar, manner: affricate, aspirated: true}}
+  - {espeak: "dʒ",  display: "dʒ", type: c, features: {place: postalveolar, manner: affricate, voice: true}}
+  - {espeak: "tʃ",  display: "tʃ", type: c, features: {place: postalveolar, manner: affricate}}
+  - {espeak: "tʃʰ", display: "tʃʰ",type: c, features: {place: postalveolar, manner: affricate, aspirated: true}}
+  # щелевые
+  - {espeak: "z",   display: "z",  type: c, features: {place: alveolar, manner: fricative, voice: true}}
+  - {espeak: "s",   display: "s",  type: c, features: {place: alveolar, manner: fricative}}
+  - {espeak: "ʒ",   display: "ʒ",  type: c, features: {place: postalveolar, manner: fricative, voice: true}}
+  - {espeak: "ʃ",   display: "ʃ",  type: c, features: {place: postalveolar, manner: fricative}}
+  - {espeak: "χ",   display: "χ",  type: c, features: {place: uvular, manner: fricative}}
+  - {espeak: "ʀ",   display: "ʁ",  type: c, features: {place: uvular, manner: fricative, voice: true}}
+  - {espeak: "h",   display: "h",  type: c, features: {place: glottal, manner: fricative}}
+  - {espeak: "v",   display: "v",  type: c, features: {place: labiodental, manner: fricative, voice: true}}
+  - {espeak: "f",   display: "f",  type: c, features: {place: labiodental, manner: fricative}}
+  # сонорные
+  - {espeak: "m",   display: "m",  type: c, features: {place: bilabial, manner: nasal, voice: true}}
+  - {espeak: "n",   display: "n",  type: c, features: {place: alveolar, manner: nasal, voice: true}}
+  - {espeak: "l",   display: "l",  type: c, features: {place: alveolar, manner: lateral, voice: true}}
+  - {espeak: "r",   display: "r",  type: c, features: {place: alveolar, manner: trill, voice: true}}
+  - {espeak: "ɹ",   display: "ɾ",  type: c, features: {place: alveolar, manner: approximant, voice: true}}
+  - {espeak: "j",   display: "j",  type: c, features: {place: palatal, manner: approximant, voice: true}}
+
+# Фонемы, которых нет в инвентаре языка, но которые может выдать трек 2
+# (алфавит распознавателя шире языка) — их появление и есть сигнал акцента.
+foreign_expected: ["ɫ", "ɛ", "ɐ", "x", "ɣ", "ɾ", "ʔ", "ʁ", "c", "ɟ"]
