@@ -10,12 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.analysis.analyzer import build_analyzer
 from core.analysis.vot import VotMeterImpl
-from core.types import AnalysisRequest, Mode, PhoneInterval
+from core.types import AnalysisRequest, Mode
 from scripts.common import environment, percentile, read_common_voice, setup_logging
 
 DEFAULT_CLIPS = 500
@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     samples = measure(analyzer, VotMeterImpl(), clips)
     payload = {
         "generated_by": "scripts/measure_native_vot.py",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "corpus": str(corpus),
         "phones": zones(samples, pack.contrasts()),
     }

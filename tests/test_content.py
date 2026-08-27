@@ -35,7 +35,7 @@ def test_reference_content_imports_without_errors(content):
 
 
 def test_every_lesson_has_all_required_exercise_types(content):
-    spec, _ = content
+    spec = content[0]
     required = {"choice", "type_answer", "cloze", "match_pairs", "word_bank", "speak", "listen_type"}
 
     for lesson in spec.lesson_order():
@@ -49,7 +49,7 @@ def test_lesson_with_unknown_exercise_type_is_rejected(pack, course_copy):
     data["exercises"][0]["type"] = "telepathy"
     path.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
 
-    spec, report = load(pack, course_copy)
+    _, report = load(pack, course_copy)
 
     assert "l01-vowels" in report.lessons_rejected
     assert any("telepathy" in issue.message for issue in report.errors)

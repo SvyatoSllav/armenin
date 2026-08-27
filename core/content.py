@@ -78,11 +78,15 @@ class CourseSpec:
         return [lesson for unit in self.units for lesson in unit.lessons]
 
     def lesson(self, lesson_id: str) -> LessonSpec | None:
-        return next((l for l in self.lesson_order() if l.id == lesson_id), None)
+        return next(
+            (lesson for lesson in self.lesson_order() if lesson.id == lesson_id), None
+        )
 
     def unit_of(self, lesson_id: str) -> UnitSpec | None:
         return next(
-            (unit for unit in self.units if any(l.id == lesson_id for l in unit.lessons)), None
+            (unit for unit in self.units
+             if any(lesson.id == lesson_id for lesson in unit.lessons)),
+            None,
         )
 
 
@@ -127,6 +131,21 @@ def _read_yaml(path: Path) -> Any:
         return yaml.safe_load(fh)
 
 
+def load_functions(path: Path, report: ImportReport | None = None) -> dict[str, FunctionDef]:
+    """Слой 1: универсальные функции CEFR, общие для всех языков (F1.1-С1)."""
+    report = report or ImportReport()
+    if not path.exists():
+        report.error(path, "functions.yaml", "слой 1 не найден")
+        return {}
+    functions: dict[str, FunctionDef] = {}
+    for item in _read_yaml(path) or []:
+        if "id" not in item or "can_do" not in item:
+            report.error(path, "-", "функция без id или can_do")
+            continue
+        functions[item["id"]] = FunctionDef(item["id"], item.get("cefr", ""), item["can_do"])
+    return functions
+
+
 class ContentLoader:
     """Читает три слоя контента и проверяет их против пакета и лексикона."""
 
@@ -135,7 +154,7 @@ class ContentLoader:
 
     def load(self, functions_path: Path, course_dir: Path) -> tuple[CourseSpec, ImportReport]:
         report = ImportReport()
-        functions = self._load_functions(functions_path, report)
+        functions = load_functions(functions_path, report)
         course_path = course_dir / "course.yaml"
         if not course_path.exists():
             report.error(course_path, "course.yaml", "файл курса не найден")
@@ -146,20 +165,6 @@ class ContentLoader:
             for unit in raw.get("units", [])
         ]
         return CourseSpec(raw.get("course", ""), raw.get("pack", ""), units, functions), report
-
-    # --- слой 1 ------------------------------------------------------------
-
-    def _load_functions(self, path: Path, report: ImportReport) -> dict[str, FunctionDef]:
-        if not path.exists():
-            report.error(path, "functions.yaml", "слой 1 не найден")
-            return {}
-        functions: dict[str, FunctionDef] = {}
-        for item in _read_yaml(path) or []:
-            if "id" not in item or "can_do" not in item:
-                report.error(path, "-", "функция без id или can_do")
-                continue
-            functions[item["id"]] = FunctionDef(item["id"], item.get("cefr", ""), item["can_do"])
-        return functions
 
     # --- слой 2 ------------------------------------------------------------
 
@@ -274,7 +279,7 @@ class ContentLoader:
         """Speak-фраза обязана проходить G2P фонемами инвентаря (F5.2-С4)."""
         try:
             phones = self._pack.g2p().to_phones(text)
-        except Exception as exc:  # noqa: BLE001 — недоступный G2P это ошибка импорта
+        except Exception as exc:
             report.error(path, f"{exercise_id}.text", f"G2P не отработал: {exc}")
             return False
         unknown = [p.ipa for p in phones if not self._pack.inventory.has(p.ipa)]

@@ -108,7 +108,7 @@ class SpeechDetector:
             from silero_vad import load_silero_vad
 
             return load_silero_vad()
-        except Exception as exc:  # noqa: BLE001 — VAD опционален
+        except Exception as exc:
             log.info("silero-vad недоступен (%s): используется энергетический VAD", exc)
             return None
 
@@ -129,7 +129,7 @@ class SpeechDetector:
                 torch.from_numpy(samples.copy()), self._model, sampling_rate=rate
             )
             return [(int(s["start"]), int(s["end"])) for s in stamps]
-        except Exception as exc:  # noqa: BLE001 — падение VAD не должно ронять разбор
+        except Exception as exc:
             log.warning("silero-vad не отработал (%s): энергетический запасной путь", exc)
             return None
 

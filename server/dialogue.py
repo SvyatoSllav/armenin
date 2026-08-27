@@ -9,10 +9,9 @@ from __future__ import annotations
 
 import json
 import logging
-import subprocess
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import cached_property
 from pathlib import Path
 
@@ -68,7 +67,7 @@ class WhisperAsr:
             raise AsrUnavailable("faster-whisper не установлен") from exc
         try:
             return WhisperModel(self.model_id, device="cpu", compute_type=self.compute_type)
-        except Exception as exc:  # noqa: BLE001 — модель может быть не скачана
+        except Exception as exc:
             raise AsrUnavailable(f"модель ASR {self.model_id!r} не загружается: {exc}") from exc
 
     def transcribe(self, wav: Path) -> Transcript:
@@ -119,7 +118,7 @@ class CrossCheckAsr:
                 )
             response.raise_for_status()
             other = response.json().get("text", "")
-        except Exception as exc:  # noqa: BLE001 — недоступность облака не рушит беседу
+        except Exception as exc:
             log.info("кросс-проверка недоступна (%s): реплика принимается как есть", exc)
             return True, None
         distance = _relative_distance(self._normalize(text), self._normalize(other))
@@ -178,7 +177,7 @@ class LlmClient:
             )
             response.raise_for_status()
             return response.json()["choices"][0]["message"]["content"].strip()
-        except Exception as exc:  # noqa: BLE001 — любая беда endpoint'а одинакова для UI
+        except Exception as exc:
             raise LlmUnavailable(f"собеседник недоступен: {exc}") from exc
 
 
@@ -215,7 +214,7 @@ class DialogueEngine:
     """Реализация протокола DialogueEngine."""
 
     def __init__(self, store, pack, stats, asr: WhisperAsr, tts: Tts, llm: LlmClient,
-                 queue, analyzer, config, cross_check: "CrossCheckAsr | None" = None) -> None:
+                 queue, analyzer, config, cross_check: CrossCheckAsr | None = None) -> None:
         self._store = store
         self._pack = pack
         self._stats = stats
@@ -238,11 +237,15 @@ class DialogueEngine:
             raise KeyError(f"нет темы {topic_id}")
         cursor = self._store.execute(
             "INSERT INTO dialogue_sessions (user_id, topic_id, started_at) VALUES (?,?,?)",
-            (user, topic_id, datetime.now(timezone.utc).isoformat()),
+            (user, topic_id, datetime.now(UTC).isoformat()),
         )
         session_id = int(cursor.lastrowid)
         self._sessions[session_id] = Session(session_id, topic_id)
         return session_id
+
+    def synthesize(self, text: str, out_path: Path) -> Path | None:
+        """Озвучить произвольный текст тем же голосом, что и реплики."""
+        return self._tts.synth(text, out_path)
 
     def opening(self, topic_id: str) -> str:
         topic = self._pack.topic(topic_id)
@@ -352,7 +355,7 @@ class DialogueEngine:
         self._queue.drain(session_id, timeout=120)
         self._store.execute(
             "UPDATE dialogue_sessions SET finished_at = ? WHERE id = ?",
-            (datetime.now(timezone.utc).isoformat(), session_id),
+            (datetime.now(UTC).isoformat(), session_id),
         )
         sounds, message = self._sounds_layer(session_id, user)
         return SessionSummary(

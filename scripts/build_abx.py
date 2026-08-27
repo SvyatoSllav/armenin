@@ -20,6 +20,7 @@ from scripts.common import die, environment, read_common_voice, setup_logging
 MIN_MS, MAX_MS = 250, 1500
 MAX_PER_SPEAKER = 5
 TARGET_PER_CONTRAST = 200
+STRIP = ".,։?!՞՜"
 
 
 def cut(source: Path, start_ms: int, end_ms: int, target: Path) -> bool:
@@ -54,6 +55,15 @@ def word_bounds(intervals, phones, word_idx: int) -> tuple[int, int] | None:
     return spans[0].t_start_ms, spans[-1].t_end_ms
 
 
+def _wanted_now(contrast_id, word: str, record, per_contrast, per_speaker) -> bool:
+    """Нужен ли ещё один клип этого слова: квоты по контрасту и по диктору."""
+    if contrast_id is None:
+        return False
+    if per_contrast[contrast_id] >= TARGET_PER_CONTRAST:
+        return False
+    return per_speaker[(record.speaker, word)] < MAX_PER_SPEAKER
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Нарезка ABX-клипов из корпуса носителей")
     parser.add_argument("--clips", type=int, default=4000, help="сколько записей просмотреть")
@@ -66,8 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     config, pack = environment(args.config)
     from server.db import Store
 
-    store = Store(config.data_dir)
-    store.conn
+    store = Store(config.data_dir).open()
     corpus = config.root / pack.manifest["corpora"]["common_voice"]
     records = read_common_voice(corpus, args.split, args.clips)
     wanted = words_of_interest(pack)
@@ -92,33 +101,27 @@ def main(argv: list[str] | None = None) -> int:
     saved = 0
 
     for record in records:
-        hits = [word for word in record.text.split() if word.strip(".,։?!") in wanted]
-        if not hits:
+        if not any(word.strip(STRIP) in wanted for word in record.text.split()):
             continue
         intervals = aligner.align(record.path, record.text)
         if not intervals:
             continue
         phones = g2p.to_phones(record.text)
         for word_idx, token in enumerate(record.text.split()):
-            word = token.strip(".,։?!")
+            word = token.strip(STRIP)
             contrast_id = wanted.get(word)
-            if contrast_id is None or per_contrast[contrast_id] >= TARGET_PER_CONTRAST:
-                continue
-            if per_speaker[(record.speaker, word)] >= MAX_PER_SPEAKER:
+            if not _wanted_now(contrast_id, word, record, per_contrast, per_speaker):
                 continue
             bounds = word_bounds(intervals, phones, word_idx)
-            if bounds is None:
-                continue
-            start, end = bounds
-            if not MIN_MS <= end - start <= MAX_MS:
+            if bounds is None or not MIN_MS <= bounds[1] - bounds[0] <= MAX_MS:
                 continue
             name = f"{contrast_id}-{word}-{saved:05d}.wav"
-            if not cut(record.path, start, end, out_dir / name):
+            if not cut(record.path, bounds[0], bounds[1], out_dir / name):
                 continue
             store.execute(
                 "INSERT OR REPLACE INTO abx_clips (file, word, contrast_id, speaker,"
                 " duration_ms, source) VALUES (?,?,?,?,?,?)",
-                (name, word, contrast_id, record.speaker, end - start, "cv"),
+                (name, word, contrast_id, record.speaker, bounds[1] - bounds[0], "cv"),
             )
             per_speaker[(record.speaker, word)] += 1
             per_contrast[contrast_id] += 1

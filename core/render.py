@@ -26,7 +26,7 @@ class Example:
 
 
 def _example_pattern(marker: str) -> re.Pattern[str]:
-    return re.compile(rf"\{{{re.escape(marker)}\}}(.+?)\{{/{re.escape(marker)}\}}", re.S)
+    return re.compile(rf"\{{{re.escape(marker)}\}}(.+?)\{{/{re.escape(marker)}\}}", re.DOTALL)
 
 
 def _parse_example(raw: str) -> Example:

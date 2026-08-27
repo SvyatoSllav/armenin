@@ -32,7 +32,7 @@ def speech(tmp_path, pack):
 
 
 class NoTimeAligner:
-    def align(self, wav, text):  # noqa: ARG002
+    def align(self, wav, text):
         return None
 
 

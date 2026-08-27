@@ -5,8 +5,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from core.analysis.align_seq import NeedlemanWunschAligner
 from core.analysis.verdict import VerdictEngineImpl
 from core.types import PhoneObservation, TargetPhone, Thresholds, VerdictStatus

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from core.content import REQUIRED_FIELDS, ContentLoader
+from core.content import REQUIRED_FIELDS, load_functions
 from scripts.common import die, environment, setup_logging
 
 MAX_ATTEMPTS = 3
@@ -67,30 +67,36 @@ def validate(draft: dict, pack) -> list[str]:
     errors: list[str] = []
     if not draft.get("grammar_md"):
         errors.append("нет поля grammar_md")
+    if not draft.get("vocab"):
+        errors.append("нет словаря урока")
     exercises = draft.get("exercises") or []
     if not 8 <= len(exercises) <= 14:
         errors.append(f"упражнений должно быть 8-14, а не {len(exercises)}")
-    present = {item.get("type") for item in exercises}
-    missing = [kind for kind in EXERCISE_TYPES if kind not in present]
+    missing = [kind for kind in EXERCISE_TYPES if kind not in {i.get("type") for i in exercises}]
     if missing:
         errors.append(f"нет обязательных типов: {', '.join(missing)}")
     for index, item in enumerate(exercises, 1):
-        required = REQUIRED_FIELDS.get(item.get("type"), None)
-        if required is None:
-            errors.append(f"упражнение {index}: неизвестный тип {item.get('type')!r}")
-            continue
-        for field_name in required:
-            if item.get(field_name) in (None, "", [], {}):
-                errors.append(f"упражнение {index}: нет поля {field_name}")
-        if item.get("type") == "speak" and item.get("text"):
-            unknown = [
-                phone.ipa for phone in pack.g2p().to_phones(item["text"])
-                if not pack.inventory.has(phone.ipa)
-            ]
-            if unknown:
-                errors.append(f"упражнение {index}: вне инвентаря {sorted(set(unknown))}")
-    if not draft.get("vocab"):
-        errors.append("нет словаря урока")
+        errors.extend(validate_exercise(index, item, pack))
+    return errors
+
+
+def validate_exercise(index: int, item: dict, pack) -> list[str]:
+    """Одно упражнение: обязательные поля и алфавит речевой фразы."""
+    required = REQUIRED_FIELDS.get(item.get("type"))
+    if required is None:
+        return [f"упражнение {index}: неизвестный тип {item.get('type')!r}"]
+    errors = [
+        f"упражнение {index}: нет поля {name}"
+        for name in required
+        if item.get(name) in (None, "", [], {})
+    ]
+    if item.get("type") == "speak" and item.get("text"):
+        unknown = {
+            phone.ipa for phone in pack.g2p().to_phones(item["text"])
+            if not pack.inventory.has(phone.ipa)
+        }
+        if unknown:
+            errors.append(f"упражнение {index}: вне инвентаря {sorted(unknown)}")
     return errors
 
 
@@ -135,13 +141,13 @@ def main(argv: list[str] | None = None) -> int:
     unit = next((u for u in course_raw["units"] if u["id"] == args.unit_id), None)
     if unit is None:
         die(f"нет юнита {args.unit_id} в course.yaml")
-    lesson = next((l for l in unit.get("lessons", []) if l["id"] == args.lesson_id), None)
+    lesson = next(
+        (item for item in unit.get("lessons", []) if item["id"] == args.lesson_id), None
+    )
     if lesson is None:
         die(f"нет урока {args.lesson_id} в юните {args.unit_id}")
 
-    functions = ContentLoader(pack)._load_functions(  # noqa: SLF001 — переиспользуем валидатор
-        config.content_dir / "functions.yaml", type("R", (), {"error": lambda *a: None})()
-    )
+    functions = load_functions(config.content_dir / "functions.yaml")
     can_do = "; ".join(
         functions[ref].can_do for ref in unit.get("function_refs", []) if ref in functions
     )

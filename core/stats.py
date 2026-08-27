@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 DEFAULT_WINDOW_DAYS = 30
 
@@ -39,7 +39,7 @@ class Stats:
     def phonemes(
         self, user: int = 1, window_days: int = DEFAULT_WINDOW_DAYS
     ) -> list[PhonemeStat]:
-        since = (datetime.now(timezone.utc) - timedelta(days=window_days)).isoformat()
+        since = (datetime.now(UTC) - timedelta(days=window_days)).isoformat()
         rows = self._store.query(
             "SELECT v.target AS phoneme, v.contrast_id,"
             " COUNT(*) AS seen,"
@@ -117,4 +117,4 @@ class Stats:
         if not row or not row["ts"]:
             return None
         moment = datetime.fromisoformat(row["ts"])
-        return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+        return moment if moment.tzinfo else moment.replace(tzinfo=UTC)

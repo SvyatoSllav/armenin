@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Системные зависимости
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Python-зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Линтер
+        run: |
+          pip install ruff
+          ruff check core server scripts tests
+
+      - name: Тесты
+        run: python -m pytest -q
+        # Тяжёлые модели в CI не ставятся: тесты работают на заглушках
+        # трека 2 и на синтетических стимулах.
+
+  content:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Системные зависимости
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+
+      - name: Python-зависимости
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Валидатор пакета и контента (F5.1-С1, F5.2-С4)
+        run: |
+          python - <<'PY'
+          import sys
+          from core.config import load_config
+          from core.content import ContentLoader
+          from core.pack import load_pack
+
+          config = load_config()
+          pack = load_pack(config.pack_dir, config("course.l1"), config.data_dir)
+          issues = pack.validate()
+          for issue in issues:
+              print("пакет:", issue)
+          _, report = ContentLoader(pack).load(
+              config.content_dir / "functions.yaml", config.course_dir
+          )
+          for item in report.issues:
+              print("контент:", item)
+          print(f"уроков импортировано: {report.lessons_imported}, "
+                f"отвергнуто: {len(report.lessons_rejected)}")
+          sys.exit(1 if issues or report.errors else 0)
+          PY
+
+      - name: Чистота ядра от языковых констант (F5.1-С2)
+        run: python -m pytest tests/test_core_purity.py tests/test_architecture.py -q
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Сборка SPA
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build

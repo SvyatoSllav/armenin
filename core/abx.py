@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 WINDOW = 20
 UNLOCK_ACCURACY = 0.9
@@ -123,7 +123,7 @@ class AbxTrainer:
         cursor = self._store.execute(
             "INSERT INTO abx_trials (user_id, ts, contrast_id, clip_a, clip_b, correct)"
             " VALUES (?, ?, ?, ?, ?, -1)",
-            (user, datetime.now(timezone.utc).isoformat(), contrast_id, clip_a, clip_b),
+            (user, datetime.now(UTC).isoformat(), contrast_id, clip_a, clip_b),
         )
         return int(cursor.lastrowid)
 

@@ -17,9 +17,9 @@ def course_map(course: CourseMap) -> dict:
                 "can_do": unit.can_do, "target_contrasts": unit.target_contrasts,
                 "done": unit.done, "total": unit.total,
                 "lessons": [
-                    {"id": l.id, "title": l.title, "status": l.status,
-                     "mistakes": l.mistakes, "grammar_goal": l.grammar_goal}
-                    for l in unit.lessons
+                    {"id": lesson.id, "title": lesson.title, "status": lesson.status,
+                     "mistakes": lesson.mistakes, "grammar_goal": lesson.grammar_goal}
+                    for lesson in unit.lessons
                 ],
             }
             for unit in course.units

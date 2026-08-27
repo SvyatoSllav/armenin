@@ -116,7 +116,7 @@ class VotMeterImpl:
         window = self._window(wav, interval)
         if window is None:
             return None
-        samples, rate, window_start_ms = window
+        samples, rate = window
         burst_ms = self._burst_ms(samples, rate)
         if burst_ms is None:
             return None
@@ -132,7 +132,7 @@ class VotMeterImpl:
     def _window(self, wav: Path, interval: PhoneInterval):
         try:
             samples, rate = read_wav(wav)
-        except Exception as exc:  # noqa: BLE001 — битый файл не роняет разбор
+        except Exception as exc:
             log.warning("не удалось открыть запись для VOT: %s", exc)
             return None
         start_ms = max(0, interval.t_start_ms - self.settings.lead_ms)
@@ -141,7 +141,7 @@ class VotMeterImpl:
         end = min(samples.size, int(end_ms * rate / 1000))
         if end - start < rate * 0.03:
             return None
-        return samples[start:end], rate, start_ms
+        return samples[start:end], rate
 
     def _burst_ms(self, samples: np.ndarray, rate: int) -> float | None:
         envelope = energy_envelope_db(samples, rate, self.settings)

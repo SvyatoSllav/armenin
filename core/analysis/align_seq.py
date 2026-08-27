@@ -25,7 +25,7 @@ def _distance_backend():
         from panphon.distance import Distance
 
         return Distance()
-    except Exception as exc:  # noqa: BLE001 — panphon необязателен, есть запасная метрика
+    except Exception as exc:
         log.warning("panphon недоступен (%s): стоимость подмены — бинарная", exc)
         return None
 
@@ -40,7 +40,7 @@ def substitution_cost(target: str, heard: str) -> float:
         return MAX_SUB_COST
     try:
         distance = backend.feature_edit_distance(target, heard)
-    except Exception:  # noqa: BLE001 — неизвестный символ вне таблицы признаков
+    except Exception:
         return MAX_SUB_COST
     return min(MAX_SUB_COST, max(0.05, float(distance)))
 

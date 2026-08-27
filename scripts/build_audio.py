@@ -48,8 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     config, pack = environment(args.config)
     from server.db import Store
 
-    store = Store(config.data_dir)
-    store.conn
+    store = Store(config.data_dir).open()
 
     premium = PremiumTts(
         provider=config("tts.premium.provider", ""),

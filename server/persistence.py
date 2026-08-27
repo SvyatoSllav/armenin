@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from core.types import AnalysisReport, Mode
 
@@ -25,7 +25,7 @@ def save_attempt(
         " alignment) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             user,
-            datetime.now(timezone.utc).isoformat(),
+            datetime.now(UTC).isoformat(),
             str(mode),
             session_id,
             phrase_id,

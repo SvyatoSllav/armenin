@@ -16,7 +16,7 @@ import argparse
 import json
 import statistics
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.analysis.align_time import CtcForcedAligner, MfaTimeAligner
@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     baseline = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "clips": len(clips),
         "phones": phones,
         "recognizer": type(recognizer).__name__,

@@ -335,7 +335,7 @@ class LanguagePack:
             return []
         try:
             g2p = self.g2p()
-        except Exception as exc:  # noqa: BLE001 — отсутствие espeak это тоже нарушение пакета
+        except Exception as exc:
             return [PackError("manifest.yaml", "g2p.backend", f"G2P недоступен: {exc}")]
         issues = []
         for word in words[:40]:

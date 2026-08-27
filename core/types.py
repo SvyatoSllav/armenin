@@ -247,7 +247,7 @@ class CheckResult:
     passed: bool
     correct_display: str = ""
     explain: str | None = None
-    speak: "SpeakOutcome | None" = None
+    speak: SpeakOutcome | None = None
 
 
 @dataclass(slots=True)
@@ -428,7 +428,7 @@ class VerdictEngine(Protocol):
         ops: list[AlignOp],
         target: list[TargetPhone],
         heard: list[PhoneObservation],
-        contrasts: "ContrastMap",
+        contrasts: ContrastMap,
         thr: Thresholds,
     ) -> list[Verdict]: ...
 

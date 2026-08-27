@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.analysis.analyzer import build_analyzer
@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
 
     report = {
         "generated_by": "scripts/calibrate.py",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "corpus": str(corpus),
         "clips": counters["clips"],
         "percentile": PERCENTILE,

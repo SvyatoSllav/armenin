@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -14,7 +14,7 @@ def add_trials(store, contrast_id: str, results: list[int]) -> None:
         store.execute(
             "INSERT INTO abx_trials (user_id, ts, contrast_id, clip_a, clip_b, correct)"
             " VALUES (1, ?, ?, 'a.wav', 'b.wav', ?)",
-            (datetime.now(timezone.utc).isoformat(), contrast_id, correct),
+            (datetime.now(UTC).isoformat(), contrast_id, correct),
         )
 
 

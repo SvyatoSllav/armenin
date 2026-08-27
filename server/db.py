@@ -135,6 +135,11 @@ class Store:
             self.migrate()
         return self._conn
 
+    def open(self) -> "Store":
+        """Открыть соединение и довести схему до текущей версии."""
+        _ = self.conn
+        return self
+
     def close(self) -> None:
         if self._conn is not None:
             self._conn.close()
@@ -144,7 +149,8 @@ class Store:
 
     def migrate(self) -> None:
         """Создать схему и довести её до текущей версии."""
-        assert self._conn is not None
+        if self._conn is None:
+            raise RuntimeError("миграция вызвана без открытого соединения")
         self._conn.executescript(SCHEMA)
         self._conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         self._conn.commit()
@@ -178,7 +184,7 @@ class Store:
 
     # --- кэш G2P (ОПТ-9) ---------------------------------------------------
 
-    def g2p_cache(self) -> "G2PCache":
+    def g2p_cache(self) -> G2PCache:
         return G2PCache(self)
 
     # --- файлы аудио -------------------------------------------------------

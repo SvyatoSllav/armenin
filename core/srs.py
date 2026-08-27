@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime
 
 from fsrs import Card, Rating, Scheduler, State
 
@@ -19,6 +19,14 @@ RATINGS = {"again": Rating.Again, "hard": Rating.Hard, "good": Rating.Good}
 KIND_CYCLE = (ReviewKind.RECOGNIZE, ReviewKind.PRODUCE, ReviewKind.LISTEN, ReviewKind.SPEAK)
 OPTION_COUNT = 4
 
+# Запросы вариантов заданы заранее: подстановки имени колонки в SQL нет.
+OPTION_QUERIES = {
+    ReviewKind.RECOGNIZE: (
+        "SELECT translation FROM vocab_cards WHERE id != ? ORDER BY RANDOM() LIMIT ?"
+    ),
+    ReviewKind.LISTEN: "SELECT word FROM vocab_cards WHERE id != ? ORDER BY RANDOM() LIMIT ?",
+}
+
 
 @dataclass(slots=True)
 class SrsSettings:
@@ -26,14 +34,14 @@ class SrsSettings:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _parse(value: str | None) -> datetime | None:
     if not value:
         return None
     moment = datetime.fromisoformat(value)
-    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
 
 
 class SrsEngine:
@@ -157,14 +165,13 @@ class SrsEngine:
         """Варианты нужны только видам с выбором."""
         if kind not in (ReviewKind.RECOGNIZE, ReviewKind.LISTEN):
             return []
+        # Колонка выбирается из фиксированного набора запросов, а не из ввода.
+        query = OPTION_QUERIES[kind]
         column = "translation" if kind is ReviewKind.RECOGNIZE else "word"
         correct = row[column]
         others = [
-            r[column]
-            for r in self._store.query(
-                f"SELECT {column} FROM vocab_cards WHERE id != ? ORDER BY RANDOM() LIMIT ?",
-                (row["id"], OPTION_COUNT - 1),
-            )
+            item[column]
+            for item in self._store.query(query, (row["id"], OPTION_COUNT - 1))
         ]
         options = [correct, *others]
         self._rng.shuffle(options)

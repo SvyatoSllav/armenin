@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 
 _INTERVAL_BLOCK = re.compile(
     r"intervals\s*\[\d+\]:\s*xmin\s*=\s*([\d.]+)\s*xmax\s*=\s*([\d.]+)\s*text\s*=\s*\"([^\"]*)\"",
-    re.S,
+    re.DOTALL,
 )
 _TIER_NAME = re.compile(r'name\s*=\s*"([^"]*)"')
 SILENCE_LABELS = {"", "sil", "sp", "spn", "<eps>"}
@@ -165,7 +165,7 @@ class CtcForcedAligner:
             targets = torch.tensor([[token for _, token in pairs]], dtype=torch.int32)
             aligned, scores = forced_align(emission, targets, blank=self._recognizer.blank_id)
             spans = merge_tokens(aligned[0], scores[0], blank=self._recognizer.blank_id)
-        except Exception as exc:  # noqa: BLE001 — отказ выравнивания не роняет разбор
+        except Exception as exc:
             log.warning("выравнивание по эмиссии не отработало: %s", exc)
             return None
         return self._intervals(spans, pairs, int(emission.size(1)))
@@ -235,7 +235,7 @@ class MmsFaTimeAligner:
             with torch.inference_mode():
                 emission, _ = model(waveform)
                 spans = aligner(emission[0], tokenizer(words))
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             log.warning("MMS_FA не отработал: %s", exc)
             return None
         ratio = waveform.size(1) / emission.size(1) / bundle.sample_rate * 1000
@@ -250,7 +250,7 @@ class MmsFaTimeAligner:
     def _romanize(self, text: str) -> list[str] | None:
         if self._romanizer is None:
             try:
-                import uroman  # noqa: PLC0415 — необязательная зависимость
+                import uroman
 
                 self._romanizer = uroman.Uroman()
             except ImportError:

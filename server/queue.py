@@ -32,7 +32,7 @@ class AnalysisQueue:
         def run() -> None:
             try:
                 task()
-            except Exception:  # noqa: BLE001 — фоновая задача не должна ронять сервер
+            except Exception:
                 log.exception("фоновый разбор упал")
         return run
 
@@ -43,8 +43,8 @@ class AnalysisQueue:
         for future in futures:
             try:
                 future.result(timeout=timeout)
-            except Exception:  # noqa: BLE001 — уже залогировано в _guard
-                pass
+            except Exception:
+                log.debug("задача группы %s завершилась ошибкой", group)
         with self._lock:
             self._pending.pop(group, None)
 

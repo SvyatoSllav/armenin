@@ -41,8 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     config, pack = environment(args.config)
     from server.db import Store
 
-    store = Store(config.data_dir)
-    store.conn
+    store = Store(config.data_dir).open()
     analyzer = build_analyzer(config, pack, "interactive")
 
     path = pack.root / pack.manifest["files"]["minimal_pairs"].format(l1=pack.l1)

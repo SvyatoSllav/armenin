@@ -89,7 +89,7 @@ class Wav2Vec2PhoneRecognizer:
         try:
             processor = AutoProcessor.from_pretrained(self.model_id)
             model = AutoModelForCTC.from_pretrained(self.model_id).eval()
-        except Exception as exc:  # noqa: BLE001 — сеть, кэш, отсутствие весов
+        except Exception as exc:
             raise ModelUnavailable(f"модель {self.model_id!r} не загружается: {exc}") from exc
         return torch, processor, apply_quantization(model, self.quantization)
 

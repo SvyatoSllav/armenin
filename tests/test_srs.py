@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from core.types import ReviewKind, SpeakOutcome, WordCard
 
-NOW = datetime(2026, 8, 27, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 27, 9, 0, tzinfo=UTC)
 
 
 def words(count: int = 4) -> list[WordCard]:

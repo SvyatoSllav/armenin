@@ -74,7 +74,7 @@ class EspeakBackend:
             from phonemizer.backend import EspeakBackend as PhonemizerEspeak
 
             return PhonemizerEspeak(self.voice, with_stress=self.with_stress)
-        except Exception as exc:  # noqa: BLE001 — падаем на CLI, это штатный путь
+        except Exception as exc:
             log.info("phonemizer недоступен (%s), используется espeak-ng CLI", exc)
             return None
 

@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-import pytest
-
-from core.analysis.phones import EnsemblePhoneRecognizer, RecognizerAlphabet, apply_quantization
+from core.analysis.phones import EnsemblePhoneRecognizer, apply_quantization
 from core.calibration import PersonalSettings, personal_thresholds
 from core.types import Thresholds
 from server.dialogue import CrossCheckAsr, _relative_distance
-
 
 # --- ОПТ-3: ансамбль -------------------------------------------------------
 
@@ -19,7 +16,7 @@ class FakeRecognizer:
     def __init__(self, phones: list[str]) -> None:
         self._phones = phones
 
-    def transcribe(self, wav):  # noqa: ARG002
+    def transcribe(self, wav):
         from core.types import PhoneObservation
 
         return [
@@ -48,7 +45,7 @@ def test_ensemble_survives_missing_second_model(tmp_path):
     from core.analysis.phones import ModelUnavailable
 
     class Broken:
-        def transcribe(self, wav):  # noqa: ARG002
+        def transcribe(self, wav):
             raise ModelUnavailable("нет модели")
 
     ensemble = EnsemblePhoneRecognizer(FakeRecognizer(["t"]), Broken())
@@ -102,7 +99,7 @@ def add_verdicts(store, phoneme: str, confidences: list[float]) -> None:
     store.execute(
         "INSERT INTO attempts (id, user_id, ts, mode, audio_path, duration_ms, quality,"
         " target_text, alignment) VALUES (1, 1, ?, 'phrase', '', 100, 'ok', 'x', 'ok')",
-        (datetime.now(timezone.utc).isoformat(),),
+        (datetime.now(UTC).isoformat(),),
     )
     store.executemany(
         "INSERT INTO verdicts (attempt_id, idx, target, heard, status, confidence,"

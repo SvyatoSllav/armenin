@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from core.content import CourseSpec, LessonSpec
 from core.render import render_note
@@ -92,7 +92,7 @@ class CourseEngine:
                     ],
                     target_contrasts=list(unit.target_contrasts),
                     lessons=lessons,
-                    done=sum(1 for l in lessons if l.status == "done"),
+                    done=sum(1 for item in lessons if item.status == "done"),
                     total=len(lessons),
                 )
             )
@@ -117,7 +117,8 @@ class CourseEngine:
     def next_lesson_id(self, user: int) -> str | None:
         done = self._completed(user)
         return next(
-            (lesson.id for lesson in self._content.lesson_order() if lesson.id not in done), None
+            (lesson.id for lesson in self._content.lesson_order() if lesson.id not in done),
+            None,
         )
 
     # --- урок --------------------------------------------------------------
@@ -165,7 +166,7 @@ class CourseEngine:
         )
         mistakes = min(outcome.mistakes, existing["mistakes"]) if existing else outcome.mistakes
         completed_at = (existing and existing["completed_at"]) or datetime.now(
-            timezone.utc
+            UTC
         ).isoformat()
         self._store.execute(
             "INSERT INTO lesson_progress (user_id, lesson_id, completed_at, mistakes)"
@@ -250,7 +251,7 @@ class CourseEngine:
         now: datetime | None = None,
     ) -> TodayPlan:
         """Правило сборки дня (F1.4-С1). Данные приносит Gateway, правило — здесь."""
-        moment = now or datetime.now(timezone.utc)
+        moment = now or datetime.now(UTC)
         steps: list[TodayStep] = []
         if due_count or new_count:
             steps.append(

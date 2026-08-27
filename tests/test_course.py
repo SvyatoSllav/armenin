@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from core.course import LessonOutcome, speak_outcome
 from core.types import AnalysisReport, Exercise, Quality, Verdict, VerdictStatus
 
-NOW = datetime(2026, 8, 27, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 8, 27, 9, 0, tzinfo=UTC)
 
 
 def exercise(kind: str, **payload) -> Exercise:

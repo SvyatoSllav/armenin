@@ -18,7 +18,7 @@ import json
 import statistics
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from core.analysis.analyzer import build_analyzer
@@ -200,8 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     pack = load_pack(config.pack_dir, config("course.l1"), config.data_dir)
     from server.db import Store
 
-    store = Store(config.data_dir)
-    store.conn
+    store = Store(config.data_dir).open()
 
     baseline_path = args.baseline or config.path("optimization.baseline", "data/baseline.json")
     baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else {}
@@ -220,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.save_baseline and result.passed:
         payload = {
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             **{m.name: m.value for m in result.metrics},
         }
         baseline_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

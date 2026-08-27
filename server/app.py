@@ -10,9 +10,8 @@ import logging
 import subprocess
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
-from typing import Any
 
 from fastapi import Body, FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -22,6 +21,7 @@ from core.analysis.audio import AudioIntakeError
 from core.analysis.phones import ModelUnavailable
 from core.course import LessonOutcome
 from core.pack import PackError
+from core.tts import cache_name
 from core.types import AnalysisRequest, Mode, ReviewKind, WordCard
 from server import serialize
 from server.dialogue import AsrUnavailable, LlmUnavailable
@@ -83,7 +83,7 @@ def _install_error_handlers(app: FastAPI) -> None:
     """
 
     def make_handler(status: int, code: str):
-        async def handle(request: Request, exc: Exception) -> JSONResponse:  # noqa: ARG001
+        async def handle(request: Request, exc: Exception) -> JSONResponse:
             return error_response(status, code, str(exc).strip("'") or code)
         return handle
 
@@ -91,7 +91,7 @@ def _install_error_handlers(app: FastAPI) -> None:
         app.add_exception_handler(kind, make_handler(status, code))
 
     @app.exception_handler(Exception)
-    async def unhandled(request: Request, exc: Exception) -> JSONResponse:  # noqa: ARG001
+    async def unhandled(request: Request, exc: Exception) -> JSONResponse:
         log.exception("необработанная ошибка")
         return error_response(500, "internal", "внутренняя ошибка, подробности в журнале сервера")
 
@@ -101,7 +101,7 @@ def _install_error_handlers(app: FastAPI) -> None:
 # --------------------------------------------------------------------------
 
 
-def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрация маршрутов линейна
+def _install_routes(app: FastAPI) -> None:
     @app.get("/api/health")
     def health(request: Request) -> dict:
         services = _services(request)
@@ -112,8 +112,18 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
             "thresholds": services.pack.thresholds().source,
             "content_warnings": len(services.import_report.warnings),
         }
+    _course_routes(app)
+    _vocab_routes(app)
+    _sound_routes(app)
+    _playback_routes(app)
+    _abx_routes(app)
+    _dialogue_routes(app)
+    _progress_routes(app)
 
-    # --- курс и день ---------------------------------------------------
+
+def _course_routes(app: FastAPI) -> None:
+    """Курс, уроки, упражнения, экран «Сегодня»."""
+
 
     @app.get("/api/course")
     def course_map(request: Request) -> dict:
@@ -161,7 +171,10 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
         )
         return serialize.today_plan(plan)
 
-    # --- лексика --------------------------------------------------------
+
+def _vocab_routes(app: FastAPI) -> None:
+    """Очередь повторений и карточки."""
+
 
     @app.get("/api/vocab/queue")
     def vocab_queue(request: Request) -> dict:
@@ -213,7 +226,10 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
             "need_translation": [w.word for w in words if not w.translation],
         }
 
-    # --- звучание -------------------------------------------------------
+
+def _sound_routes(app: FastAPI) -> None:
+    """Фразы тренировки и приём записи на разбор."""
+
 
     @app.get("/api/phrases")
     def phrases(request: Request, contrast_id: str | None = Query(default=None)) -> dict:
@@ -252,6 +268,9 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
         extra["repeat_needed"] = _repeat_needed(services, reference, previous_attempt_id)
         return serialize.analysis_report(report, services.pack, attempt_id, extra)
 
+def _playback_routes(app: FastAPI) -> None:
+    """Прослушивание: фрагмент записи, эталон, обратная связь на вердикт."""
+
     @app.get("/api/attempts/{attempt_id}/audio")
     def attempt_audio(
         request: Request, attempt_id: int,
@@ -272,8 +291,8 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
         path = _content_audio(services, ref)
         if path is not None:
             return FileResponse(path, media_type="audio/wav")
-        synthesized = services.dialogue._tts.synth(  # noqa: SLF001 — единственный синтезатор
-            ref, services.config.data_dir / "tts_cache" / f"{abs(hash(ref))}.wav"
+        synthesized = services.dialogue.synthesize(
+            ref, services.config.data_dir / "tts_cache" / cache_name(ref, "ref")
         )
         if synthesized is None:
             raise FileNotFoundError(f"нет эталона для {ref!r}")
@@ -292,6 +311,9 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
             (feedback, attempt_id, idx),
         )
         return {"saved": True}
+
+def _abx_routes(app: FastAPI) -> None:
+    """Тренажёр слуха: задания, ответы, клипы."""
 
     @app.post("/api/abx/next")
     def abx_next(request: Request, payload: dict = Body(default={})) -> dict:
@@ -319,12 +341,12 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
     @app.get("/api/abx/clip/{name}")
     def abx_clip(request: Request, name: str) -> Response:
         services = _services(request)
-        path = services.config.data_dir / "abx" / name
-        if not path.exists():
-            raise FileNotFoundError(f"нет клипа {name!r}")
-        return FileResponse(path, media_type="audio/wav")
+        return _serve_audio(services.config.data_dir / "abx", name)
 
-    # --- разговор -------------------------------------------------------
+
+def _dialogue_routes(app: FastAPI) -> None:
+    """Темы, сессии, реплики, сводка."""
+
 
     @app.get("/api/dialogue/topics")
     def dialogue_topics(request: Request) -> dict:
@@ -361,12 +383,12 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
     @app.get("/api/dialogue/audio/{name}")
     def dialogue_audio(request: Request, name: str) -> Response:
         services = _services(request)
-        path = services.store.audio_dir / name
-        if not path.exists():
-            raise FileNotFoundError(f"нет файла {name!r}")
-        return FileResponse(path, media_type="audio/wav")
+        return _serve_audio(services.store.audio_dir, name)
 
-    # --- прогресс и статика --------------------------------------------
+
+def _progress_routes(app: FastAPI) -> None:
+    """Прогресс и раздача аудио контента."""
+
 
     @app.get("/api/progress")
     def progress(request: Request, window: str = Query(default="30d")) -> dict:
@@ -572,15 +594,29 @@ def _slice_audio(path: Path, from_ms: int, to_ms: int) -> bytes:
     return result.stdout
 
 
+def _serve_audio(directory: Path, name: str) -> Response:
+    """Отдать файл из каталога. Имя берётся без пути: клиент не должен
+    иметь возможности выйти за пределы каталога через «..»."""
+    path = _safe_child(directory, name)
+    if path is None or not path.exists():
+        raise FileNotFoundError(f"нет файла {name!r}")
+    return FileResponse(path, media_type="audio/wav")
+
+
+def _safe_child(directory: Path, name: str) -> Path | None:
+    candidate = (directory / Path(name).name).resolve()
+    root = directory.resolve()
+    return candidate if root == candidate.parent else None
+
+
 def _content_audio(services: Services, name: str) -> Path | None:
-    safe = Path(name).name
     for directory in (
         services.config.course_dir / "audio",
         services.config.data_dir / "audio",
         services.config.data_dir / "tts_cache",
     ):
-        candidate = directory / safe
-        if candidate.exists():
+        candidate = _safe_child(directory, name)
+        if candidate is not None and candidate.exists():
             return candidate
     return None
 
@@ -597,11 +633,7 @@ def _mount_static(app: FastAPI) -> None:
             }
 
 
-app = None
-
-
+@lru_cache(maxsize=1)
 def get_app() -> FastAPI:
-    global app  # noqa: PLW0603 — единственный экземпляр приложения для uvicorn
-    if app is None:
-        app = create_app()
-    return app
+    """Фабрика для uvicorn: `uvicorn server.app:get_app --factory`."""
+    return create_app()

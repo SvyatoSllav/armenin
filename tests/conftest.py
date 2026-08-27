@@ -40,8 +40,7 @@ def content(pack, config):
 
 @pytest.fixture
 def store(tmp_path):
-    store = Store(tmp_path / "data")
-    store.conn
+    store = Store(tmp_path / "data").open()
     yield store
     store.close()
 
@@ -78,7 +77,7 @@ class ScriptedRecognizer:
         self._phones = phones
         self._alternatives = alternatives or {}
 
-    def transcribe(self, wav):  # noqa: ARG002 — запись заглушке не нужна
+    def transcribe(self, wav):
         observations = []
         for index, (phone, confidence) in enumerate(self._phones):
             observations.append(

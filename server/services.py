@@ -7,9 +7,7 @@
 from __future__ import annotations
 
 import logging
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 
 from core.abx import AbxTrainer
 from core.analysis.analyzer import build_analyzer
@@ -20,7 +18,7 @@ from core.course import CourseEngine
 from core.pack import LanguagePack, load_pack
 from core.srs import SrsEngine, SrsSettings
 from core.stats import Stats
-from core.tts import LocalTts, PremiumTts
+from core.tts import LocalTts
 from server.db import Store
 from server.dialogue import CrossCheckAsr, DialogueEngine, LlmClient, WhisperAsr
 from server.queue import AnalysisQueue
@@ -64,8 +62,7 @@ def build_services(config: Config | None = None, strict: bool = True) -> Service
     )
     _report_content(report, strict)
 
-    store = Store(config.data_dir)
-    store.conn  # создать схему до первого запроса
+    store = Store(config.data_dir).open()
     pack.attach_g2p_cache(store.g2p_cache())  # ОПТ-9
     abx = AbxTrainer(store, pack)
     stats = Stats(store, pack)

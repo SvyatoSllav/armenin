@@ -33,7 +33,8 @@ class TtsUnavailable(RuntimeError):
 
 
 def cache_name(text: str, prefix: str = "a") -> str:
-    return f"{prefix}-{hashlib.md5(text.encode('utf-8')).hexdigest()[:10]}.wav"
+    digest = hashlib.md5(text.encode("utf-8"), usedforsecurity=False).hexdigest()
+    return f"{prefix}-{digest[:10]}.wav"
 
 
 @dataclass(slots=True)
@@ -73,7 +74,7 @@ class LocalTts:
                 waveform = model(**inputs).waveform[0].numpy()
             sf.write(str(out_path), np.asarray(waveform), model.config.sampling_rate)
             return True
-        except Exception as exc:  # noqa: BLE001 — синтез не критичен
+        except Exception as exc:
             log.info("mms-tts недоступен (%s): используется espeak-ng", exc)
             return False
 
@@ -115,7 +116,7 @@ class PremiumTts:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         try:
             audio = self._request(text)
-        except Exception as exc:  # noqa: BLE001 — облако не обязано быть доступным
+        except Exception as exc:
             log.warning("премиальный TTS не отработал (%s)", exc)
             return None
         raw = out_path.with_suffix(".raw")

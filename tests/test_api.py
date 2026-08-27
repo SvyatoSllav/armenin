@@ -11,7 +11,7 @@ import yaml
 from fastapi.testclient import TestClient
 
 from core.config import load_config
-from core.types import AnalysisReport, Mode, Quality, TargetPhone, Verdict, VerdictStatus, WordSpan
+from core.types import AnalysisReport, Quality, Verdict, VerdictStatus, WordSpan
 from server.app import create_app
 from server.services import build_services
 
@@ -267,3 +267,21 @@ def test_unknown_topic_is_not_found(client):
     response = client.post("/api/dialogue/start", json={"topic_id": "nope"})
 
     assert response.status_code == 404
+
+
+# --- безопасность раздачи файлов -------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/abx/clip/..%2F..%2Fapp.db",
+        "/api/dialogue/audio/..%2F..%2Fapp.db",
+        "/api/audio/..%2F..%2F..%2Fconfig.default.yaml",
+    ],
+)
+def test_file_endpoints_refuse_to_leave_their_directory(client, path):
+    response = client.get(path)
+
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/json")
