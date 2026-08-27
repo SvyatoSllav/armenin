@@ -67,13 +67,18 @@ class TargetPhone:
 
 @dataclass(slots=True)
 class PhoneObservation:
-    """Услышанная фонема трека 2 с постериором и кадрами CTC (20 мс)."""
+    """Услышанная фонема трека 2 с постериором и кадрами CTC (20 мс).
+
+    `alternatives` — усреднённые по отрезку постериоры лучших кандидатов.
+    Без них правило «разность постериоров ≥ 0.2» (F3.2-С2) посчитать нечем.
+    """
 
     ipa: str
     confidence: float
     second_best: str | None
     frame_start: int
     frame_end: int
+    alternatives: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(slots=True)

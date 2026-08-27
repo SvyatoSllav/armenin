@@ -1,0 +1,7 @@
+{
+  "$schema": "native_vot.schema.json",
+  "generated_by": "scripts/measure_native_vot.py",
+  "generated_at": null,
+  "corpus": "common_voice hy-AM validated",
+  "phones": {}
+}

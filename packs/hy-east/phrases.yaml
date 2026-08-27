@@ -1,0 +1,342 @@
+# Фразы режима «Фраза», по contrast_id (F3.5). unverified снимается вычиткой носителя.
+phrases:
+- id: ph-001
+  contrast_id: aspirated-p
+  text: Փակիր դուռը։
+  translation: Закрой дверь.
+  unverified: true
+- id: ph-002
+  contrast_id: aspirated-p
+  text: Փողը սեղանին է։
+  translation: Деньги на столе.
+  unverified: true
+- id: ph-003
+  contrast_id: aspirated-p
+  text: Փոքր տուն է։
+  translation: Это маленький дом.
+  unverified: true
+- id: ph-004
+  contrast_id: aspirated-p
+  text: Փայտը ծանր է։
+  translation: Дерево тяжёлое.
+  unverified: true
+- id: ph-005
+  contrast_id: plain-p
+  text: Պահիր գիրքը։
+  translation: Держи книгу.
+  unverified: true
+- id: ph-006
+  contrast_id: plain-p
+  text: Պատը սպիտակ է։
+  translation: Стена белая.
+  unverified: true
+- id: ph-007
+  contrast_id: plain-p
+  text: Պապս այստեղ է։
+  translation: Мой дедушка здесь.
+  unverified: true
+- id: ph-008
+  contrast_id: plain-p
+  text: Պարը գեղեցիկ էր։
+  translation: Танец был красивый.
+  unverified: true
+- id: ph-009
+  contrast_id: aspirated-t
+  text: Թեյ եմ ուզում։
+  translation: Я хочу чай.
+  unverified: true
+- id: ph-010
+  contrast_id: aspirated-t
+  text: Թույնը վտանգավոր է։
+  translation: Яд опасен.
+  unverified: true
+- id: ph-011
+  contrast_id: aspirated-t
+  text: Թիվը մեծ է։
+  translation: Число большое.
+  unverified: true
+- id: ph-012
+  contrast_id: aspirated-t
+  text: Թասը լիքն է։
+  translation: Чаша полная.
+  unverified: true
+- id: ph-013
+  contrast_id: plain-t
+  text: Տունը մեծ է։
+  translation: Дом большой.
+  unverified: true
+- id: ph-014
+  contrast_id: plain-t
+  text: Տեղը ազատ է։
+  translation: Место свободно.
+  unverified: true
+- id: ph-015
+  contrast_id: plain-t
+  text: Տաս րոպե սպասիր։
+  translation: Подожди десять минут.
+  unverified: true
+- id: ph-016
+  contrast_id: plain-t
+  text: Տառը փոքր է։
+  translation: Буква маленькая.
+  unverified: true
+- id: ph-017
+  contrast_id: aspirated-k
+  text: Քարը ծանր է։
+  translation: Камень тяжёлый.
+  unverified: true
+- id: ph-018
+  contrast_id: aspirated-k
+  text: Քույրս ուսանող է։
+  translation: Моя сестра — студентка.
+  unverified: true
+- id: ph-019
+  contrast_id: aspirated-k
+  text: Քաղաքը մեծ է։
+  translation: Город большой.
+  unverified: true
+- id: ph-020
+  contrast_id: aspirated-k
+  text: Քունս տանում է։
+  translation: Меня клонит в сон.
+  unverified: true
+- id: ph-021
+  contrast_id: plain-k
+  text: Կինը գիրք է կարդում։
+  translation: Женщина читает книгу.
+  unverified: true
+- id: ph-022
+  contrast_id: plain-k
+  text: Կաթը սառն է։
+  translation: Молоко холодное.
+  unverified: true
+- id: ph-023
+  contrast_id: plain-k
+  text: Կարմիր խնձոր եմ ուզում։
+  translation: Хочу красное яблоко.
+  unverified: true
+- id: ph-024
+  contrast_id: plain-k
+  text: Կապը լավ չէ։
+  translation: Связь плохая.
+  unverified: true
+- id: ph-025
+  contrast_id: aspirated-ts
+  text: Ցուրտ է այսօր։
+  translation: Сегодня холодно.
+  unverified: true
+- id: ph-026
+  contrast_id: aspirated-ts
+  text: Ցավը անցավ։
+  translation: Боль прошла.
+  unverified: true
+- id: ph-027
+  contrast_id: aspirated-ts
+  text: Ցանկը երկար է։
+  translation: Список длинный.
+  unverified: true
+- id: ph-028
+  contrast_id: aspirated-ts
+  text: Ցերեկը երկար է։
+  translation: День длинный.
+  unverified: true
+- id: ph-029
+  contrast_id: plain-ts
+  text: Ծառը բարձր է։
+  translation: Дерево высокое.
+  unverified: true
+- id: ph-030
+  contrast_id: plain-ts
+  text: Ծովը հանգիստ է։
+  translation: Море спокойное.
+  unverified: true
+- id: ph-031
+  contrast_id: plain-ts
+  text: Ծաղիկը գեղեցիկ է։
+  translation: Цветок красивый.
+  unverified: true
+- id: ph-032
+  contrast_id: plain-ts
+  text: Ծանր պայուսակ է։
+  translation: Тяжёлая сумка.
+  unverified: true
+- id: ph-033
+  contrast_id: aspirated-tsh
+  text: Չար շուն է։
+  translation: Злая собака.
+  unverified: true
+- id: ph-034
+  contrast_id: aspirated-tsh
+  text: Չոր հաց է։
+  translation: Сухой хлеб.
+  unverified: true
+- id: ph-035
+  contrast_id: aspirated-tsh
+  text: Չեմ հասկանում։
+  translation: Я не понимаю.
+  unverified: true
+- id: ph-036
+  contrast_id: aspirated-tsh
+  text: Չափը ճիշտ է։
+  translation: Размер правильный.
+  unverified: true
+- id: ph-037
+  contrast_id: plain-tsh
+  text: Ճաշը պատրաստ է։
+  translation: Обед готов.
+  unverified: true
+- id: ph-038
+  contrast_id: plain-tsh
+  text: Ճիշտ ես ասում։
+  translation: Ты говоришь правильно.
+  unverified: true
+- id: ph-039
+  contrast_id: plain-tsh
+  text: Ճանապարհը երկար է։
+  translation: Дорога длинная.
+  unverified: true
+- id: ph-040
+  contrast_id: plain-tsh
+  text: Ճաշարանը փակ է։
+  translation: Столовая закрыта.
+  unverified: true
+- id: ph-041
+  contrast_id: uvular-gh
+  text: Աղը սեղանին է։
+  translation: Соль на столе.
+  unverified: true
+- id: ph-042
+  contrast_id: uvular-gh
+  text: Աղջիկը դպրոց է գնում։
+  translation: Девочка идёт в школу.
+  unverified: true
+- id: ph-043
+  contrast_id: uvular-gh
+  text: Խաղը սկսվեց։
+  translation: Игра началась.
+  unverified: true
+- id: ph-044
+  contrast_id: uvular-gh
+  text: Ղեկավարը եկավ։
+  translation: Руководитель пришёл.
+  unverified: true
+- id: ph-045
+  contrast_id: uvular-kh
+  text: Խոտը կանաչ է։
+  translation: Трава зелёная.
+  unverified: true
+- id: ph-046
+  contrast_id: uvular-kh
+  text: Խնձորը քաղցր է։
+  translation: Яблоко сладкое.
+  unverified: true
+- id: ph-047
+  contrast_id: uvular-kh
+  text: Խաղողը հասունացել է։
+  translation: Виноград созрел.
+  unverified: true
+- id: ph-048
+  contrast_id: uvular-kh
+  text: Խոսիր դանդաղ։
+  translation: Говори медленно.
+  unverified: true
+- id: ph-049
+  contrast_id: trill-r
+  text: Առուն մոտ է։
+  translation: Ручей рядом.
+  unverified: true
+- id: ph-050
+  contrast_id: trill-r
+  text: Բեռը ծանր է։
+  translation: Груз тяжёлый.
+  unverified: true
+- id: ph-051
+  contrast_id: trill-r
+  text: Ռադիոն միացրու։
+  translation: Включи радио.
+  unverified: true
+- id: ph-052
+  contrast_id: trill-r
+  text: Ձմեռը ցուրտ է։
+  translation: Зима холодная.
+  unverified: true
+- id: ph-053
+  contrast_id: tap-r
+  text: Րոպե սպասիր։
+  translation: Подожди минуту.
+  unverified: true
+- id: ph-054
+  contrast_id: tap-r
+  text: Արևը շող է տալիս։
+  translation: Солнце светит.
+  unverified: true
+- id: ph-055
+  contrast_id: tap-r
+  text: Բեր ջուրը։
+  translation: Принеси воду.
+  unverified: true
+- id: ph-056
+  contrast_id: tap-r
+  text: Գիրքը սեղանին է։
+  translation: Книга на столе.
+  unverified: true
+- id: ph-057
+  contrast_id: glottal-h
+  text: Հացը թարմ է։
+  translation: Хлеб свежий.
+  unverified: true
+- id: ph-058
+  contrast_id: glottal-h
+  text: Հոտը լավն է։
+  translation: Запах приятный.
+  unverified: true
+- id: ph-059
+  contrast_id: glottal-h
+  text: Հայերեն եմ սովորում։
+  translation: Я учу армянский.
+  unverified: true
+- id: ph-060
+  contrast_id: glottal-h
+  text: Հիմա գնում եմ։
+  translation: Сейчас я иду.
+  unverified: true
+- id: ph-061
+  contrast_id: clear-l
+  text: Լավ եմ։
+  translation: Я хорошо.
+  unverified: true
+- id: ph-062
+  contrast_id: clear-l
+  text: Լուսինը պայծառ է։
+  translation: Луна яркая.
+  unverified: true
+- id: ph-063
+  contrast_id: clear-l
+  text: Լեզուն դժվար չէ։
+  translation: Язык не трудный.
+  unverified: true
+- id: ph-064
+  contrast_id: clear-l
+  text: Ալիքը մեծ է։
+  translation: Волна большая.
+  unverified: true
+- id: ph-065
+  contrast_id: schwa
+  text: Ընկերս եկավ։
+  translation: Мой друг пришёл.
+  unverified: true
+- id: ph-066
+  contrast_id: schwa
+  text: Ընտանիքս մեծ է։
+  translation: Моя семья большая.
+  unverified: true
+- id: ph-067
+  contrast_id: schwa
+  text: Գնում եմ խանութ։
+  translation: Я иду в магазин.
+  unverified: true
+- id: ph-068
+  contrast_id: schwa
+  text: Ընդունում եմ։
+  translation: Я принимаю / согласен.
+  unverified: true

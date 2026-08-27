@@ -24,6 +24,7 @@ models:
 files:
   phonemes: phonemes.yaml
   xpf_map: xpf_map.yaml
+  recognizer_map: recognizer_map.yaml
   grapheme_rules: grapheme_rules.yaml
   contrasts: "contrasts.{l1}.yaml"
   minimal_pairs: "minimal_pairs.{l1}.csv"
@@ -44,6 +45,10 @@ normalization:
   hy:
     fold: { "և": "եւ" }
     strip_edge_punct: ".,։՝՜՞՛,՚'\"«»()"
+
+content:
+  # Разметка армянских примеров в grammar.md: {hy}написание|транслитерация|перевод{/hy}
+  example_marker: hy
 
 corpora:
   common_voice: "data/corpora/cv-hy-AM"

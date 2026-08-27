@@ -1,0 +1,48 @@
+contrast_id,a,b,gloss_a,gloss_b,kind,verified
+aspirated-p,փայտ,պայտ,палка / дерево (материал),подкова,minimal,0
+aspirated-p,փակել,պահել,закрывать,держать,near,0
+aspirated-p,փոքր,պոկել,маленький,отрывать,near,0
+plain-p,պահ,բահ,миг,лопата,minimal,0
+plain-p,պատ,բադ,стена,утка,near,0
+plain-p,պար,բարի,танец,добрый,near,0
+aspirated-t,թույն,տուն,яд,дом,minimal,1
+aspirated-t,թաս,տաս,чаша,десять,minimal,0
+aspirated-t,թառ,տառ,насест / тар,буква,minimal,0
+plain-t,տեղ,դեղ,место,лекарство,minimal,1
+plain-t,տաս,դաս,десять,урок,minimal,0
+plain-t,տուն,դուռ,дом,дверь,near,0
+aspirated-k,քար,կար,камень,шов,minimal,1
+aspirated-k,քաղաք,կապ,город,связь,near,0
+aspirated-k,քույր,կույր,сестра,слепой,minimal,0
+plain-k,կին,գին,женщина,цена,minimal,1
+plain-k,կիր,գիր,известь,письмо / буква,minimal,0
+plain-k,կարմիր,գարուն,красный,весна,near,0
+aspirated-ts,ցուրտ,ծուռ,холодный,кривой,near,0
+aspirated-ts,ցամաք,ծամել,суша,жевать,near,0
+aspirated-ts,ցավ,ձավար,боль,крупа,near,0
+plain-ts,ծաղիկ,ձագ,цветок,птенец,near,0
+plain-ts,ծով,ձու,море,яйцо,near,0
+plain-ts,ծառ,ցանկ,дерево,список,near,0
+aspirated-tsh,չար,ճար,злой,выход / средство,minimal,1
+aspirated-tsh,չափել,ճաշել,измерять,обедать,near,0
+aspirated-tsh,չոր,ջուր,сухой,вода,near,0
+plain-tsh,ճաշ,ջերմ,обед,тёплый,near,0
+plain-tsh,ճիշտ,ջինջ,правильный,ясный,near,0
+plain-tsh,ճանապարհ,չանչ,дорога,клешня,near,0
+uvular-gh,ղեկավար,գերան,руководитель,бревно,near,0
+uvular-gh,աղջիկ,ագռավ,девочка,ворона,near,0
+uvular-gh,խաղ,խաչ,игра,крест,near,0
+uvular-kh,խոտ,հոտ,трава,запах,minimal,1
+uvular-kh,խաղող,հաղորդում,виноград,передача,near,0
+uvular-kh,խնձոր,հնարավոր,яблоко,возможный,near,0
+trill-r,առու,արու,ручей,самец,minimal,1
+trill-r,բեռ,բեր,груз,принеси,minimal,1
+trill-r,ռումբ,րոպե,бомба,минута,near,0
+tap-r,արև,առևտուր,солнце,торговля,near,0
+tap-r,րոպե,ռադիո,минута,радио,near,0
+glottal-h,հոտ,խոտ,запах,трава,minimal,1
+glottal-h,հաց,խաչ,хлеб,крест,near,0
+clear-l,լավ,լալ,хороший,плакать,positional,0
+clear-l,լուսին,ալիք,луна,волна,positional,0
+schwa,ընկեր,ինձ,друг,мне,positional,0
+schwa,գնացք,գինի,поезд,вино,positional,0

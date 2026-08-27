@@ -1,0 +1,11 @@
+{
+  "$schema": "thresholds.schema.json",
+  "generated_by": "scripts/calibrate.py",
+  "generated_at": null,
+  "corpus": "common_voice hy-AM validated",
+  "clips": 0,
+  "percentile": 5,
+  "default": 0.45,
+  "delta_substitution": 0.2,
+  "per_phone": {}
+}
