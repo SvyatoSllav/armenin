@@ -102,6 +102,7 @@ class EspeakG2P:
         self._pack = pack
         settings = pack.manifest.get("g2p", {})
         self._strip_stress = bool(settings.get("strip_stress", True))
+        self._trusted = set(settings.get("trust_rules", ()))
         self._backend = EspeakBackend(settings.get("voice", ""), bool(settings.get("with_stress", True)))
         self._aligner = NeedlemanWunschAligner()
 
@@ -120,10 +121,31 @@ class EspeakG2P:
         spoken = self._tokenize(ipa)
         by_rules = self._rule_phones(word)
         spans = self._transfer_spans(spoken, by_rules, word)
+        phones = self._apply_trusted_rules(spoken, spans, by_rules, word)
         return [
             TargetPhone(phone, word.index, span[0], span[1])
-            for phone, span in zip(spoken, spans, strict=True)
+            for phone, span in zip(phones, spans, strict=True)
         ]
+
+    def _apply_trusted_rules(
+        self, spoken: list[str], spans: list[tuple[int, int]], by_rules: list[RulePhone],
+        word: Word,
+    ) -> list[str]:
+        """Для «доверенных» букв фонему берёт таблица правил, а не eSpeak.
+
+        eSpeak передаёт разные буквы одним символом там, где язык их различает;
+        на таких парах стоят целые контрасты, поэтому решение отдаётся данным
+        пакета (manifest.g2p.trust_rules).
+        """
+        if not self._trusted:
+            return spoken
+        trusted_spans = {
+            (rule.char_start, rule.char_end): rule.ipa
+            for rule in by_rules
+            if word.text[rule.char_start - word.char_start : rule.char_end - word.char_start].lower()
+            in self._trusted
+        }
+        return [trusted_spans.get(span, phone) for phone, span in zip(spoken, spans, strict=True)]
 
     def _tokenize(self, ipa: str) -> list[str]:
         cleaned = "".join(ch for ch in ipa if ch not in STRESS_MARKS) if self._strip_stress else ipa
@@ -203,6 +225,33 @@ class EspeakG2P:
             else:
                 filled.append(fallback)
         return filled
+
+
+class CachedG2P:
+    """ОПТ-9: фонемы и спаны букв считаются один раз и хранятся в БД.
+
+    Функция детерминированная, поэтому кэш безопасен: пересчёт нужен только
+    при смене версии пакета — ключ кэша это учитывает.
+    """
+
+    def __init__(self, inner, cache, version: str) -> None:
+        self._inner = inner
+        self._cache = cache
+        self._version = version
+
+    def to_phones(self, text: str) -> list[TargetPhone]:
+        stored = self._cache.get(self._version, text)
+        if stored is not None:
+            return [TargetPhone(*item) for item in stored]
+        phones = self._inner.to_phones(text)
+        self._cache.put(
+            self._version, text,
+            [(p.ipa, p.word_idx, p.char_start, p.char_end) for p in phones],
+        )
+        return phones
+
+    def phones_only(self, text: str) -> list[str]:
+        return [phone.ipa for phone in self.to_phones(text)]
 
 
 @lru_cache(maxsize=8)

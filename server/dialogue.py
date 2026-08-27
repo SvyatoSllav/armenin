@@ -18,6 +18,7 @@ from pathlib import Path
 
 import httpx
 
+from core.tts import LocalTts as Tts
 from core.types import AnalysisRequest, Mode, SessionSummary, SoundNote, TurnResult
 
 log = logging.getLogger(__name__)
@@ -39,13 +40,25 @@ class AsrUnavailable(RuntimeError):
 # --------------------------------------------------------------------------
 
 
+@dataclass(slots=True)
+class Transcript:
+    """Расшифровка реплики и её надёжность (ОПТ-11)."""
+
+    text: str
+    avg_logprob: float = 0.0
+    reliable: bool = True
+    reason: str | None = None
+
+
 class WhisperAsr:
     """Трек 1: распознавание реплики (faster-whisper, CPU int8)."""
 
-    def __init__(self, model_id: str, compute_type: str, language: str) -> None:
+    def __init__(self, model_id: str, compute_type: str, language: str,
+                 min_avg_logprob: float = -1.0) -> None:
         self.model_id = model_id
         self.compute_type = compute_type
         self.language = language
+        self.min_avg_logprob = min_avg_logprob
 
     @cached_property
     def _model(self):
@@ -58,55 +71,78 @@ class WhisperAsr:
         except Exception as exc:  # noqa: BLE001 — модель может быть не скачана
             raise AsrUnavailable(f"модель ASR {self.model_id!r} не загружается: {exc}") from exc
 
-    def transcribe(self, wav: Path) -> str:
+    def transcribe(self, wav: Path) -> Transcript:
         segments, _ = self._model.transcribe(str(wav), language=self.language, vad_filter=True)
-        return " ".join(segment.text.strip() for segment in segments).strip()
-
-
-class Tts:
-    """Синтез ответа собеседника: mms-tts, запасной путь — espeak-ng."""
-
-    def __init__(self, backend: str, model_id: str, cache_dir: Path, voice: str) -> None:
-        self.backend = backend
-        self.model_id = model_id
-        self.cache_dir = cache_dir
-        self.voice = voice
-
-    def synth(self, text: str, out_path: Path) -> Path | None:
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        if self.backend == "mms" and self._synth_mms(text, out_path):
-            return out_path
-        if self.backend == "none":
-            return None
-        return self._synth_espeak(text, out_path)
-
-    def _synth_mms(self, text: str, out_path: Path) -> bool:
-        try:
-            import numpy as np
-            import soundfile as sf
-            import torch
-            from transformers import AutoTokenizer, VitsModel
-
-            tokenizer = AutoTokenizer.from_pretrained(self.model_id, cache_dir=self.cache_dir)
-            model = VitsModel.from_pretrained(self.model_id, cache_dir=self.cache_dir)
-            inputs = tokenizer(text, return_tensors="pt")
-            with torch.no_grad():
-                waveform = model(**inputs).waveform[0].numpy()
-            sf.write(str(out_path), np.asarray(waveform), model.config.sampling_rate)
-            return True
-        except Exception as exc:  # noqa: BLE001 — синтез не критичен для сессии
-            log.info("mms-tts недоступен (%s): используется espeak-ng", exc)
-            return False
-
-    def _synth_espeak(self, text: str, out_path: Path) -> Path | None:
-        result = subprocess.run(
-            ["espeak-ng", "-v", self.voice, "-s", "130", "-w", str(out_path), text],
-            capture_output=True, check=False,
+        collected = list(segments)
+        text = " ".join(segment.text.strip() for segment in collected).strip()
+        if not collected:
+            return Transcript("", 0.0, False, "речь не распознана")
+        confidence = sum(s.avg_logprob for s in collected) / len(collected)
+        reliable = confidence >= self.min_avg_logprob
+        return Transcript(
+            text, confidence, reliable,
+            None if reliable else "распознавание неуверенное — реплика не разбирается",
         )
-        if result.returncode != 0:
-            log.warning("espeak-ng не синтезировал ответ: %s", result.stderr[:200])
-            return None
-        return out_path
+
+
+class CrossCheckAsr:
+    """ОПТ-4: вторая, независимая расшифровка реплики облачной моделью.
+
+    Совпадение двух расшифровок означает, что цель для конвейера надёжна.
+    Расхождение — реплика в анализ не идёт; беседа при этом не прерывается.
+    """
+
+    def __init__(self, base_url: str, api_key: str, model: str, timeout_s: float,
+                 max_distance: float, normalize=None) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.api_key = api_key
+        self.timeout_s = timeout_s
+        self.max_distance = max_distance
+        self._normalize = normalize or (lambda text: text.strip().lower())
+
+    @property
+    def configured(self) -> bool:
+        return bool(self.base_url and self.model)
+
+    def verify(self, wav: Path, text: str) -> tuple[bool, str | None]:
+        if not self.configured:
+            return True, None
+        try:
+            with open(wav, "rb") as handle:
+                response = httpx.post(
+                    f"{self.base_url}/audio/transcriptions",
+                    files={"file": (wav.name, handle, "audio/wav")},
+                    data={"model": self.model},
+                    headers={"Authorization": f"Bearer {self.api_key}"} if self.api_key else {},
+                    timeout=self.timeout_s,
+                )
+            response.raise_for_status()
+            other = response.json().get("text", "")
+        except Exception as exc:  # noqa: BLE001 — недоступность облака не рушит беседу
+            log.info("кросс-проверка недоступна (%s): реплика принимается как есть", exc)
+            return True, None
+        distance = _relative_distance(self._normalize(text), self._normalize(other))
+        if distance <= self.max_distance:
+            return True, None
+        return False, f"расшифровки разошлись (расстояние {distance:.2f})"
+
+
+def _relative_distance(left: str, right: str) -> float:
+    """Расстояние Левенштейна, нормированное на длину."""
+    if left == right:
+        return 0.0
+    if not left or not right:
+        return 1.0
+    previous = list(range(len(right) + 1))
+    for i, left_char in enumerate(left, 1):
+        current = [i]
+        for j, right_char in enumerate(right, 1):
+            current.append(
+                min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (left_char != right_char))
+            )
+        previous = current
+    return previous[-1] / max(len(left), len(right))
 
 
 class LlmClient:
@@ -179,7 +215,7 @@ class DialogueEngine:
     """Реализация протокола DialogueEngine."""
 
     def __init__(self, store, pack, stats, asr: WhisperAsr, tts: Tts, llm: LlmClient,
-                 queue, analyzer, config) -> None:
+                 queue, analyzer, config, cross_check: "CrossCheckAsr | None" = None) -> None:
         self._store = store
         self._pack = pack
         self._stats = stats
@@ -189,7 +225,10 @@ class DialogueEngine:
         self._queue = queue
         self._analyzer = analyzer
         self._config = config
+        self._cross_check = cross_check
         self._sessions: dict[int, Session] = {}
+        self._rejected = 0
+        self._analyzed = 0
 
     # --- сессия ------------------------------------------------------------
 
@@ -213,7 +252,8 @@ class DialogueEngine:
 
     def turn(self, session_id: int, wav: Path, user: int = 1) -> TurnResult:
         session = self._session(session_id)
-        user_text = self._asr.transcribe(wav)
+        transcript = self._asr.transcribe(wav)
+        user_text = transcript.text
         reply_text = self._reply(session, user_text)
         audio_name = f"reply-{session_id}-{len(session.turns) + 1}.wav"
         audio_path = self._tts.synth(reply_text, self._store.audio_dir / audio_name)
@@ -224,7 +264,7 @@ class DialogueEngine:
             reply_audio=audio_name if audio_path else None,
         )
         session.turns.append(turn)
-        self._enqueue_analysis(session, turn, wav, user)
+        self._enqueue_analysis(session, turn, wav, user, transcript)
         self._save_transcript(session)
         return TurnResult(
             user_text=turn.user_text,
@@ -259,14 +299,30 @@ class DialogueEngine:
 
     # --- фоновый анализ ----------------------------------------------------
 
-    def _enqueue_analysis(self, session: Session, turn: Turn, wav: Path, user: int) -> None:
-        """Разбор реплики не задерживает ответ (F4.2-С1)."""
-        if self._config("dialogue.analysis", "full") != "full":
+    def _enqueue_analysis(
+        self, session: Session, turn: Turn, wav: Path, user: int, transcript: Transcript
+    ) -> None:
+        """Разбор реплики не задерживает ответ (F4.2-С1).
+
+        Ненадёжная цель в конвейер не идёт: её вклад — только шум в статистике
+        (ОПТ-11), а расхождение двух расшифровок означает то же самое (ОПТ-4).
+        """
+        if self._config("dialogue.analysis", "full") != "full" or not turn.user_text:
             turn.analysis = "skipped"
             return
-        if not turn.user_text:
+        if not transcript.reliable:
             turn.analysis = "skipped"
+            self._rejected += 1
+            log.info("реплика %d не разбирается: %s", turn.idx, transcript.reason)
             return
+        if self._cross_check is not None:
+            agreed, reason = self._cross_check.verify(wav, turn.user_text)
+            if not agreed:
+                turn.analysis = "skipped"
+                self._rejected += 1
+                log.info("реплика %d не разбирается: %s", turn.idx, reason)
+                return
+        self._analyzed += 1
         stored = self._store.audio_dir / f"turn-{session.id}-{turn.idx}.wav"
         stored.write_bytes(wav.read_bytes())
         self._queue.submit(session.id, lambda: self._analyze_turn(session, turn, stored, user))
@@ -284,6 +340,12 @@ class DialogueEngine:
         self._save_transcript(session)
 
     # --- сводка ------------------------------------------------------------
+
+    @property
+    def rejection_share(self) -> float:
+        """Доля отсеянных реплик — гейт ОПТ-4 требует не больше 25%."""
+        total = self._analyzed + self._rejected
+        return self._rejected / total if total else 0.0
 
     def finish(self, session_id: int, user: int = 1) -> SessionSummary:
         session = self._session(session_id)

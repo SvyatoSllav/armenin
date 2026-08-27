@@ -66,6 +66,8 @@ class VerdictEngineImpl:
     def _decide_match(
         self, phone: TargetPhone, observation: PhoneObservation, thr: Thresholds
     ) -> _Decision:
+        if not observation.agreed:
+            return _Decision(VerdictStatus.UNSURE, observation.ipa, observation.confidence)
         if observation.confidence < thr.for_phone(phone.ipa):
             return _Decision(VerdictStatus.UNSURE, observation.ipa, observation.confidence)
         return _Decision(VerdictStatus.CORRECT, observation.ipa, observation.confidence)
@@ -77,6 +79,9 @@ class VerdictEngineImpl:
         contrasts,
         thr: Thresholds,
     ) -> _Decision:
+        if not observation.agreed:
+            # ОПТ-3: модели ансамбля разошлись — замечание не выносится.
+            return _Decision(VerdictStatus.UNSURE, observation.ipa, observation.confidence)
         delta = observation.confidence - self._target_posterior(observation, phone.ipa)
         if delta < thr.delta_substitution:
             return _Decision(VerdictStatus.UNSURE, observation.ipa, observation.confidence)

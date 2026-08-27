@@ -79,6 +79,8 @@ class PhoneObservation:
     frame_start: int
     frame_end: int
     alternatives: dict[str, float] = field(default_factory=dict)
+    # ОПТ-3: в ансамбле расхождение моделей само по себе означает сомнение.
+    agreed: bool = True
 
 
 @dataclass(slots=True)

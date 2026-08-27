@@ -234,6 +234,7 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
         target_text: str | None = Form(default=None),
         card_id: int | None = Form(default=None),
         exercise_ref: str | None = Form(default=None),
+        previous_attempt_id: int | None = Form(default=None),
     ) -> dict:
         services = _services(request)
         reference = _resolve_target(services, phrase_id, target_text, card_id, exercise_ref)
@@ -246,7 +247,9 @@ def _install_routes(app: FastAPI) -> None:  # noqa: C901 — регистрац�
             phrase_id=reference.phrase_id, card_id=reference.card_id,
         )
         _store_recording(services, attempt_id, report)
+        report = _aggregate_with_previous(services, report, previous_attempt_id)
         extra = _speak_extra(services, reference, report)
+        extra["repeat_needed"] = _repeat_needed(services, reference, previous_attempt_id)
         return serialize.analysis_report(report, services.pack, attempt_id, extra)
 
     @app.get("/api/attempts/{attempt_id}/audio")
@@ -482,6 +485,53 @@ def _speak_extra(services: Services, reference: TargetRef, report) -> dict:
             "min_ok_share": min_share,
         }
     }
+
+
+def _repeat_needed(services: Services, reference: TargetRef, previous: int | None) -> bool:
+    """ОПТ-12: в карточках слово произносится дважды, если включено конфигом."""
+    if previous is not None or reference.mode is not Mode.VOCAB:
+        return False
+    return int(getattr(services.analyzer.settings, "repeats", 1)) > 1
+
+
+def _aggregate_with_previous(services: Services, report, previous: int | None):
+    """Ошибка засчитывается, только если повторилась в обеих попытках (ОПТ-12)."""
+    if previous is None:
+        return report
+    from core.analysis.analyzer import aggregate_reports
+
+    earlier = _report_from_db(services, previous)
+    return aggregate_reports([report, earlier])
+
+
+def _report_from_db(services: Services, attempt_id: int):
+    """Восстановить отчёт по сохранённым вердиктам (без аудио и фонем)."""
+    from core.types import AnalysisReport, Quality, Verdict, VerdictStatus
+
+    row = services.store.one(
+        "SELECT target_text, alignment FROM attempts WHERE id = ?", (attempt_id,)
+    )
+    if row is None:
+        raise KeyError(f"нет попытки {attempt_id}")
+    rows = services.store.query(
+        "SELECT idx, target, heard, status, confidence, t_start_ms, t_end_ms, char_start,"
+        " char_end, word_idx, contrast_id, vot_ms FROM verdicts WHERE attempt_id = ? ORDER BY idx",
+        (attempt_id,),
+    )
+    report = AnalysisReport(
+        quality=Quality.OK, alignment=row["alignment"], target_text=row["target_text"] or ""
+    )
+    report.verdicts = [
+        Verdict(
+            idx=item["idx"], target=item["target"], heard=item["heard"],
+            status=VerdictStatus(item["status"]), confidence=item["confidence"],
+            t_start_ms=item["t_start_ms"], t_end_ms=item["t_end_ms"],
+            char_start=item["char_start"], char_end=item["char_end"],
+            word_idx=item["word_idx"], contrast_id=item["contrast_id"], vot_ms=item["vot_ms"],
+        )
+        for item in rows
+    ]
+    return report
 
 
 def _speak_outcome_for_card(services: Services, attempt_id: int):

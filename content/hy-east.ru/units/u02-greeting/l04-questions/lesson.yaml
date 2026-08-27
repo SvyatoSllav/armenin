@@ -87,6 +87,12 @@ exercises:
   - եմ
   - սովորում
   id: l04-questions-ex09
+- id: l04-questions-ex13
+  type: cloze
+  sentence: Ես {gap} եմ Երևանում։
+  accepted:
+  - ապրում
+  hint: жить — я живу в Ереване
 - type: speak
   text: Ես հայերեն եմ սովորում։
   prompt: Я учу армянский.

@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -92,6 +93,14 @@ CREATE TABLE IF NOT EXISTS dialogue_sessions (
   transcript TEXT
 );
 
+-- ОПТ-9: кэш G2P. Детерминированная функция, ключ включает версию пакета.
+CREATE TABLE IF NOT EXISTS g2p_cache (
+  version TEXT NOT NULL,
+  text TEXT NOT NULL,
+  phones TEXT NOT NULL,
+  PRIMARY KEY (version, text)
+);
+
 CREATE VIEW IF NOT EXISTS phoneme_progress AS
 SELECT v.target AS phoneme, v.contrast_id, date(a.ts) AS day,
        COUNT(*) AS seen,
@@ -167,6 +176,11 @@ class Store:
             conn.rollback()
             raise
 
+    # --- кэш G2P (ОПТ-9) ---------------------------------------------------
+
+    def g2p_cache(self) -> "G2PCache":
+        return G2PCache(self)
+
     # --- файлы аудио -------------------------------------------------------
 
     def attempt_audio_path(self, attempt_id: int) -> Path:
@@ -176,3 +190,24 @@ class Store:
         """Записи удаляются после разбора, если хранение не включено явно."""
         path = self.attempt_audio_path(attempt_id)
         path.unlink(missing_ok=True)
+
+
+class G2PCache:
+    """Хранилище кэша фонемизации. Ядро получает его инъекцией, а не импортом."""
+
+    def __init__(self, store: Store) -> None:
+        self._store = store
+
+    def get(self, version: str, text: str) -> list[tuple] | None:
+        row = self._store.one(
+            "SELECT phones FROM g2p_cache WHERE version = ? AND text = ?", (version, text)
+        )
+        if row is None:
+            return None
+        return [tuple(item) for item in json.loads(row["phones"])]
+
+    def put(self, version: str, text: str, phones: list[tuple]) -> None:
+        self._store.execute(
+            "INSERT OR REPLACE INTO g2p_cache (version, text, phones) VALUES (?,?,?)",
+            (version, text, json.dumps(phones, ensure_ascii=False)),
+        )

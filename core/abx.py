@@ -82,13 +82,15 @@ class AbxTrainer:
         target = contrast_id or self._choose_contrast(user)
         if target is None:
             return None
-        pairs = self._pack.minimal_pairs(target)
+        pairs = list(self._pack.minimal_pairs(target))
         if not pairs:
             return None
-        pair = self._rng.choice(pairs)
-        clips = self._clips(target, pair)
+        self._rng.shuffle(pairs)
+        clips = next(
+            (found for found in (self._clips(target, pair) for pair in pairs) if found), None
+        )
         if clips is None:
-            return None
+            return None  # у контраста нет пар с записями носителей (ОПТ-7)
         clip_a, clip_b, word_a, word_b = clips
         options = [word_a, word_b]
         self._rng.shuffle(options)

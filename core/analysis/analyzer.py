@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from core.analysis.align_seq import NeedlemanWunschAligner
-from core.analysis.align_time import MfaTimeAligner
+from core.analysis.align_time import CtcForcedAligner, MfaTimeAligner, MmsFaTimeAligner
 from core.analysis.audio import FfmpegAudioIntake, IntakeSettings
 from core.analysis.g2p import split_words
 from core.analysis.phones import build_recognizer
@@ -39,6 +39,22 @@ class AnalyzerSettings:
     budget_s: float = 10.0
     measure_vot: bool = True
     frame_timings_fallback: bool = False
+    repeats: int = 1          # ОПТ-12: сколько попыток усредняется в карточках
+    profile: str = "interactive"
+
+
+class ChainTimeAligner:
+    """Цепочка выравнивателей: первый, который справился, тот и отвечает."""
+
+    def __init__(self, aligners: list) -> None:
+        self._aligners = aligners
+
+    def align(self, wav, text):
+        for aligner in self._aligners:
+            intervals = aligner.align(wav, text)
+            if intervals:
+                return intervals
+        return None
 
 
 class SpeechAnalyzerImpl:
@@ -51,11 +67,13 @@ class SpeechAnalyzerImpl:
         recognizer,
         time_aligner,
         settings: AnalyzerSettings | None = None,
+        thresholds_provider=None,
     ) -> None:
         self._pack = pack
         self._intake = intake
         self._recognizer = recognizer
         self._time_aligner = time_aligner
+        self._thresholds_provider = thresholds_provider or pack.thresholds
         self._seq_aligner = NeedlemanWunschAligner()
         self._verdicts = VerdictEngineImpl()
         self._vot = VotMeterImpl()
@@ -89,7 +107,7 @@ class SpeechAnalyzerImpl:
             [phone.ipa for phone in target_phones], [obs.ipa for obs in heard]
         )
         verdicts = self._verdicts.decide(
-            ops, target_phones, heard, self._pack.contrasts(), self._pack.thresholds()
+            ops, target_phones, heard, self._pack.contrasts(), self._thresholds_provider()
         )
 
         intervals = self._time_aligner.align(intake.wav_path, req.target_text)
@@ -179,21 +197,71 @@ class SpeechAnalyzerImpl:
         ]
 
 
-def build_analyzer(config, pack) -> SpeechAnalyzerImpl:
-    """Собрать конвейер по конфигу приложения и данным пакета."""
-    work_dir = config.data_dir / "work"
+def aggregate_reports(reports: list[AnalysisReport]) -> AnalysisReport:
+    """ОПТ-12: усреднение попыток — ошибка засчитывается только при совпадении.
+
+    Одна попытка может не удаться по случайной причине (микрофон, оговорка);
+    замечание, повторившееся дважды, почти наверняка настоящее.
+    """
+    if len(reports) == 1:
+        return reports[0]
+    base, *rest = reports
+    for verdict in base.verdicts:
+        others = [_verdict_at(report, verdict.idx) for report in rest]
+        if any(other is None for other in others):
+            continue
+        if verdict.status in (VerdictStatus.SUBSTITUTED, VerdictStatus.MISSING):
+            confirmed = all(other.status == verdict.status for other in others)
+            if not confirmed:
+                verdict.status = VerdictStatus.UNSURE
+        elif verdict.status is VerdictStatus.UNSURE:
+            if all(other.status is VerdictStatus.CORRECT for other in others):
+                verdict.status = VerdictStatus.CORRECT
+    failed = {v.word_idx for v in base.verdicts
+              if v.status in (VerdictStatus.SUBSTITUTED, VerdictStatus.MISSING)}
+    for word in base.words:
+        word.has_error = base.words.index(word) in failed
+    return base
+
+
+def _verdict_at(report: AnalysisReport, idx: int) -> Verdict | None:
+    return next((v for v in report.verdicts if v.idx == idx), None)
+
+
+def _build_time_aligner(config, pack, recognizer):
+    """Цепочка выравнивателей из конфига (ОПТ-10)."""
+    names = config("analysis.time_aligner", ["ctc_fa"]) or []
+    builders = {
+        "ctc_fa": lambda: CtcForcedAligner(recognizer, pack.g2p()),
+        "mms_fa": MmsFaTimeAligner,
+        "mfa": lambda: MfaTimeAligner(
+            command=config("analysis.mfa_command", []),
+            acoustic=pack.model("mfa_acoustic") or config("analysis.mfa_acoustic", ""),
+            dictionary=pack.model("mfa_dictionary") or config("analysis.mfa_dictionary", ""),
+            phone_map=pack.xpf_map,
+            timeout_s=int(config("analysis.mfa_timeout_s", 120)),
+        ),
+    }
+    aligners = [builders[name]() for name in names if name in builders]
+    return ChainTimeAligner(aligners)
+
+
+def build_analyzer(
+    config, pack, profile: str = "interactive", thresholds_provider=None
+) -> SpeechAnalyzerImpl:
+    """Собрать конвейер по конфигу профиля (ОПТ-5) и данным пакета."""
+    work_dir = config.data_dir / "work" / profile
     intake = FfmpegAudioIntake(work_dir, IntakeSettings())
-    chain = config("analysis.time_aligner", ["mfa"])
-    time_aligner = MfaTimeAligner(
-        command=config("analysis.mfa_command", []),
-        acoustic=pack.model("mfa_acoustic") or config("analysis.mfa_acoustic", ""),
-        dictionary=pack.model("mfa_dictionary") or config("analysis.mfa_dictionary", ""),
-        phone_map=pack.xpf_map,
-        timeout_s=int(config("analysis.mfa_timeout_s", 120)),
-    )
+    recognizer = build_recognizer(config, pack, profile)
+    chain = config("analysis.time_aligner", ["ctc_fa"])
     settings = AnalyzerSettings(
         budget_s=float(config("analysis.budget_s", 10)),
         measure_vot=bool(config("analysis.vot", True)),
         frame_timings_fallback="ctc" in chain,
+        repeats=int(config(f"analysis.profiles.{profile}.repeats", 1)),
+        profile=profile,
     )
-    return SpeechAnalyzerImpl(pack, intake, build_recognizer(config, pack), time_aligner, settings)
+    return SpeechAnalyzerImpl(
+        pack, intake, recognizer, _build_time_aligner(config, pack, recognizer),
+        settings, thresholds_provider,
+    )

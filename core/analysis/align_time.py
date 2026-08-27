@@ -125,3 +125,135 @@ class MfaTimeAligner:
                 continue
             intervals.append(PhoneInterval(phone, int(start * 1000), int(end * 1000)))
         return intervals or None
+
+
+class CtcForcedAligner:
+    """Онлайн-выравниватель по эмиссии собственного трека 2 (ОПТ-10).
+
+    `mfa align_one` тратит 5–15 с на старт процесса на каждой записи —
+    бюджет 10 с рвётся без участия нейросетей. Здесь выравнивание идёт
+    в процессе, поверх уже посчитанной эмиссии CTC, в том же алфавите,
+    что и вердикты (D-07), поэтому не требует ни романизации, ни таблиц
+    соответствия — в отличие от torchaudio MMS_FA, чей словарь латинский.
+    """
+
+    def __init__(self, recognizer, g2p, frame_ms: int = 20) -> None:
+        self._recognizer = recognizer
+        self._g2p = g2p
+        self.frame_ms = frame_ms
+
+    @property
+    def available(self) -> bool:
+        return hasattr(self._recognizer, "emission") and hasattr(self._recognizer, "token_ids")
+
+    def align(self, wav: Path, text: str) -> list[PhoneInterval] | None:
+        if not self.available:
+            return None
+        try:
+            import torch
+            from torchaudio.functional import forced_align, merge_tokens
+        except ImportError as exc:
+            log.info("torchaudio недоступен (%s): онлайн-выравнивание пропущено", exc)
+            return None
+        phones = self._g2p.to_phones(text)
+        ids = self._recognizer.token_ids([phone.ipa for phone in phones])
+        pairs = [(phone, token) for phone, token in zip(phones, ids, strict=True) if token is not None]
+        if not pairs:
+            return None
+        try:
+            emission = torch.from_numpy(self._recognizer.emission(wav)).unsqueeze(0)
+            targets = torch.tensor([[token for _, token in pairs]], dtype=torch.int32)
+            aligned, scores = forced_align(emission, targets, blank=self._recognizer.blank_id)
+            spans = merge_tokens(aligned[0], scores[0], blank=self._recognizer.blank_id)
+        except Exception as exc:  # noqa: BLE001 — отказ выравнивания не роняет разбор
+            log.warning("выравнивание по эмиссии не отработало: %s", exc)
+            return None
+        return self._intervals(spans, pairs, int(emission.size(1)))
+
+    def _intervals(self, spans, pairs, total_frames: int) -> list[PhoneInterval] | None:
+        """Отрезки токенов -> границы фонем; кадр CTC равен frame_ms.
+
+        CTC «пикует»: токен занимает один-два кадра, а остальное отдаёт пустому
+        символу. Для прослушивания фрагмента и замера VOT нужны реальные
+        границы, поэтому соседние пики разделяются по середине промежутка.
+        """
+        if len(spans) != len(pairs):
+            log.debug("выравнивание дало %d отрезков на %d фонем", len(spans), len(pairs))
+        count = min(len(spans), len(pairs))
+        if count == 0:
+            return None
+        intervals = []
+        for index in range(count):
+            span = spans[index]
+            start = span.start if index == 0 else _midpoint(spans[index - 1].end, span.start)
+            end = (
+                total_frames if index == count - 1
+                else _midpoint(span.end, spans[index + 1].start)
+            )
+            phone = pairs[index][0]
+            intervals.append(
+                PhoneInterval(
+                    phone.ipa, int(start * self.frame_ms), int(max(end, start + 1) * self.frame_ms),
+                    phone.word_idx,
+                )
+            )
+        return intervals
+
+
+def _midpoint(left: int, right: int) -> int:
+    return (left + right) // 2 if right > left else right
+
+
+class MmsFaTimeAligner:
+    """torchaudio MMS_FA — резервный онлайн-выравниватель (ОПТ-10).
+
+    Его словарь латинский, поэтому нелатинская письменность требует
+    романизации (пакет `uroman`). Без неё выравниватель честно отдаёт None.
+    """
+
+    def __init__(self, romanizer=None) -> None:
+        self._romanizer = romanizer
+
+    def align(self, wav: Path, text: str) -> list[PhoneInterval] | None:
+        try:
+            import torch
+            import torchaudio
+            from torchaudio.pipelines import MMS_FA as bundle
+        except ImportError as exc:
+            log.info("torchaudio/MMS_FA недоступен: %s", exc)
+            return None
+        words = self._romanize(text)
+        if words is None:
+            return None
+        try:
+            waveform, rate = torchaudio.load(str(wav))
+            if rate != bundle.sample_rate:
+                waveform = torchaudio.functional.resample(waveform, rate, bundle.sample_rate)
+            model = bundle.get_model()
+            tokenizer = bundle.get_tokenizer()
+            aligner = bundle.get_aligner()
+            with torch.inference_mode():
+                emission, _ = model(waveform)
+                spans = aligner(emission[0], tokenizer(words))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("MMS_FA не отработал: %s", exc)
+            return None
+        ratio = waveform.size(1) / emission.size(1) / bundle.sample_rate * 1000
+        intervals = []
+        for word_idx, word_spans in enumerate(spans):
+            for span in word_spans:
+                intervals.append(
+                    PhoneInterval("", int(span.start * ratio), int(span.end * ratio), word_idx)
+                )
+        return intervals or None
+
+    def _romanize(self, text: str) -> list[str] | None:
+        if self._romanizer is None:
+            try:
+                import uroman  # noqa: PLC0415 — необязательная зависимость
+
+                self._romanizer = uroman.Uroman()
+            except ImportError:
+                log.info("для MMS_FA нужна романизация: pip install uroman")
+                return None
+        return self._romanizer.romanize_string(text).lower().split()

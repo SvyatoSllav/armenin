@@ -1,0 +1,30 @@
+# Значения по умолчанию для этой установки: какой язык изучается, какие модели
+# и голоса используются. Файл в git; личные настройки и ключи — в config.yaml
+# (он в .gitignore) поверх этого слоя.
+#
+# Ядро эти значения не знает: в core/ нет ни одного названия языка (F5.1-С2).
+
+course:
+  pack: "hy-east"          # каталог packs/<pack>
+  course: "hy-east.ru"     # каталог content/<course>
+  l1: "ru"                 # язык объяснений — слой 3 пакета
+  new_cards_per_day: 15
+
+analysis:
+  wav2vec2_model: "facebook/wav2vec2-lv-60-espeak-cv-ft"
+  mfa_acoustic: "armenian_cv"
+  mfa_dictionary: "armenian_cv"
+
+asr:
+  model: "Chillarmo/whisper-small-hy-AM-ct2"
+  language: "hy"
+  cross_check:
+    api_key_env: "HAYEREN_ASR_KEY"
+
+tts:
+  model: "facebook/mms-tts-hye"
+  premium:
+    api_key_env: "HAYEREN_TTS_KEY"
+
+llm:
+  api_key_env: "HAYEREN_LLM_KEY"

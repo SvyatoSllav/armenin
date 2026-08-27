@@ -64,9 +64,17 @@ def _collapse_frames(ids: np.ndarray) -> list[Segment]:
 class Wav2Vec2PhoneRecognizer:
     """Реализация протокола PhoneRecognizer поверх CTC-модели фонем."""
 
-    def __init__(self, model_id: str, alphabet: RecognizerAlphabet | None = None) -> None:
+    def __init__(
+        self,
+        model_id: str,
+        alphabet: RecognizerAlphabet | None = None,
+        quantization: str = "fp32",
+    ) -> None:
         self.model_id = model_id
         self.alphabet = alphabet or RecognizerAlphabet({})
+        self.quantization = quantization
+        self._cache_key: tuple | None = None
+        self._cache = None
 
     @cached_property
     def _bundle(self):
@@ -83,7 +91,7 @@ class Wav2Vec2PhoneRecognizer:
             model = AutoModelForCTC.from_pretrained(self.model_id).eval()
         except Exception as exc:  # noqa: BLE001 — сеть, кэш, отсутствие весов
             raise ModelUnavailable(f"модель {self.model_id!r} не загружается: {exc}") from exc
-        return torch, processor, model
+        return torch, processor, apply_quantization(model, self.quantization)
 
     @cached_property
     def _vocab(self) -> dict[int, str]:
@@ -93,6 +101,31 @@ class Wav2Vec2PhoneRecognizer:
 
     def transcribe(self, wav: Path) -> list[PhoneObservation]:
         return self._observations(self._probabilities(wav))
+
+    def emission(self, wav: Path):
+        """Логарифмические вероятности CTC для выравнивания по времени (ОПТ-10).
+
+        Прямой проход по записи уже выполнен для вердиктов — здесь он
+        переиспользуется, поэтому онлайн-выравнивание не стоит ничего.
+        """
+        import numpy as np
+
+        probabilities = self._probabilities(wav)
+        return np.log(np.maximum(probabilities, 1e-12))
+
+    def token_ids(self, phones: list[str]) -> list[int | None]:
+        """Символы инвентаря -> идентификаторы словаря модели."""
+        by_token = {token: index for index, token in self._vocab.items()}
+        ids: list[int | None] = []
+        for phone in phones:
+            candidates = [by_token[t] for t in self.alphabet.tokens_for(phone) if t in by_token]
+            ids.append(candidates[0] if candidates else None)
+        return ids
+
+    @property
+    def blank_id(self) -> int:
+        by_token = {token: index for index, token in self._vocab.items()}
+        return by_token.get("<pad>", 0)
 
     def _observations(self, probabilities: np.ndarray) -> list[PhoneObservation]:
         best_ids = probabilities.argmax(axis=-1)
@@ -150,12 +183,19 @@ class Wav2Vec2PhoneRecognizer:
         return result
 
     def _probabilities(self, wav: Path) -> np.ndarray:
+        """Постериоры по кадрам. Результат последнего файла кэшируется:
+        один прямой проход обслуживает и вердикты, и выравнивание по времени."""
+        key = (str(wav), wav.stat().st_mtime_ns if wav.exists() else 0)
+        if self._cache_key == key and self._cache is not None:
+            return self._cache
         torch, processor, model = self._bundle
         samples, rate = read_wav(wav)
         inputs = processor(samples, sampling_rate=rate, return_tensors="pt")
         with torch.no_grad():
             logits = model(**inputs).logits[0]
-        return torch.softmax(logits, dim=-1).numpy()
+        probabilities = torch.softmax(logits.float(), dim=-1).numpy()
+        self._cache_key, self._cache = key, probabilities
+        return probabilities
 
 
 class AllosaurusPhoneRecognizer:
@@ -196,16 +236,116 @@ class NullPhoneRecognizer:
         )
 
 
-def build_recognizer(config, pack):
-    """Собрать распознаватель по конфигу; модель пакета имеет приоритет."""
-    backend = config("analysis.phone_recognizer", "wav2vec2")
+class EnsemblePhoneRecognizer:
+    """ОПТ-3: две независимые модели; расхождение фонем означает `unsure`.
+
+    Согласие даёт обычный вердикт по правилам F3.2, расхождение помечает
+    наблюдение как неподтверждённое — правило D-13 в чистом виде.
+    """
+
+    def __init__(self, primary, secondary, aligner=None) -> None:
+        self.primary = primary
+        self.secondary = secondary
+        self._aligner = aligner or _default_aligner()
+
+    def transcribe(self, wav: Path) -> list[PhoneObservation]:
+        primary = self.primary.transcribe(wav)
+        try:
+            secondary = self.secondary.transcribe(wav)
+        except ModelUnavailable as exc:
+            log.warning("вторая модель ансамбля недоступна (%s): работает одна", exc)
+            return primary
+        return self._merge(primary, secondary)
+
+    def _merge(
+        self, primary: list[PhoneObservation], secondary: list[PhoneObservation]
+    ) -> list[PhoneObservation]:
+        ops = self._aligner.align([o.ipa for o in primary], [o.ipa for o in secondary])
+        agreed = {
+            op.target_idx for op in ops if op.kind == "MATCH" and op.target_idx is not None
+        }
+        for index, observation in enumerate(primary):
+            observation.agreed = index in agreed
+        return primary
+
+    def posteriors(self, wav: Path, phones: list[str]):
+        return self.primary.posteriors(wav, phones)
+
+    def emission(self, wav: Path):
+        return self.primary.emission(wav)
+
+    def token_ids(self, phones: list[str]) -> list[int | None]:
+        return self.primary.token_ids(phones)
+
+    @property
+    def blank_id(self) -> int:
+        return self.primary.blank_id
+
+
+def _default_aligner():
+    from core.analysis.align_seq import NeedlemanWunschAligner
+
+    return NeedlemanWunschAligner()
+
+
+def apply_quantization(model, mode: str):
+    """ОПТ-2: квантизация трека 2. По умолчанию не применяется.
+
+    Дизайн чувствителен не к PER, а к форме распределения постериоров — на них
+    стоят пороги D-13 и правило разности ≥ 0.2. Поэтому режим включается
+    только после замера через scripts/opt_gate.py, а лестница эскалации идёт
+    от самого щадящего варианта (линейные слои энкодера) к полному int8.
+    """
+    if mode in ("fp32", "", None):
+        return model
+    try:
+        import torch
+        from torch import nn
+    except ImportError:
+        return model
+    if mode == "fp16":
+        return model.half()
+    targets = {nn.Linear}
+    if mode == "int8_encoder":
+        encoder = getattr(model, "wav2vec2", model)
+        torch.ao.quantization.quantize_dynamic(encoder, targets, dtype=torch.qint8, inplace=True)
+        return model
+    if mode == "int8":
+        return torch.ao.quantization.quantize_dynamic(model, targets, dtype=torch.qint8)
+    log.warning("неизвестный режим квантизации %r — остаётся fp32", mode)
+    return model
+
+
+def build_recognizer(config, pack, profile: str | None = None):
+    """Собрать распознаватель по конфигу профиля (ОПТ-5).
+
+    profile=None — общие настройки analysis.*; иначе поверх них накладывается
+    analysis.profiles.<profile>.
+    """
+    settings = dict(config("analysis", {}))
+    settings.pop("profiles", None)
+    if profile:
+        settings.update(config(f"analysis.profiles.{profile}", {}) or {})
+    backend = settings.get("phone_recognizer", "wav2vec2")
+    quantization = settings.get("quantization", "fp32")
     if backend == "none":
         return NullPhoneRecognizer()
     if backend == "allosaurus":
-        return AllosaurusPhoneRecognizer(
-            config("analysis.allosaurus_model", "latest"), pack.xpf_map
-        )
+        return _allosaurus(config, pack)
+    primary = _wav2vec2(config, pack, quantization)
+    if backend == "ensemble":
+        return EnsemblePhoneRecognizer(primary, _allosaurus(config, pack))
+    return primary
+
+
+def _wav2vec2(config, pack, quantization: str) -> Wav2Vec2PhoneRecognizer:
     model_id = pack.model("phone_recognizer_finetuned") or pack.model("phone_recognizer")
     return Wav2Vec2PhoneRecognizer(
-        model_id or config("analysis.wav2vec2_model"), RecognizerAlphabet(pack.recognizer_map)
+        model_id or config("analysis.wav2vec2_model"),
+        RecognizerAlphabet(pack.recognizer_map),
+        quantization,
     )
+
+
+def _allosaurus(config, pack) -> AllosaurusPhoneRecognizer:
+    return AllosaurusPhoneRecognizer(config("analysis.allosaurus_model", "latest"), pack.xpf_map)

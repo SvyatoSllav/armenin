@@ -45,3 +45,56 @@ dialogue:
   analysis: "full"              # full | prosody_only (деградация F4.2)
   silence_ms: 800               # конец реплики
   history_turns: 8
+
+# --- ОПТ · оптимизация стоимости при неснижаемом качестве -------------------
+# Любая замена компонента ниже принимается только через scripts/opt_gate.py:
+# FPR < 5% и не вырос, чувствительность > 80% и не упала, согласие носителя
+# > 70% и не снизилось, задержки ≤ 10 с / ≤ 3 с. Нарушение любого — откат.
+optimization:
+  baseline: "data/baseline.json"      # ОПТ-0: фиксируется один раз в Ф0
+  gate:
+    max_fpr: 0.05
+    min_sensitivity: 0.8
+    min_agreement: 0.7
+    max_phrase_latency_s: 10
+    max_turn_latency_s: 3
+    tolerance_pp: 0.01                # допуск «не хуже базы», в долях
+
+# ОПТ-5: разные конфигурации по режимам.
+# interactive — «Фраза», упражнения, карточки: виден единичный вердикт.
+# background  — фоновый анализ диалога: видна только статистика от 8 наблюдений.
+analysis:
+  time_aligner: ["mms_fa"]            # ОПТ-10; "mfa" оставлять только при провале гейта
+  quantization: fp32                  # ОПТ-2: fp32 | int8 | fp16
+  profiles:
+    interactive:
+      phone_recognizer: wav2vec2      # ОПТ-3: "ensemble" после прохождения гейта
+      quantization: fp32
+      repeats: 1                      # ОПТ-12: 2 — усреднение двух попыток
+    background:
+      phone_recognizer: wav2vec2
+      quantization: fp32              # int8 — только по замеру ОПТ-2
+      repeats: 1
+  personal_thresholds:                # ОПТ-8
+    enabled: true
+    min_verdicts: 150
+    percentile: 5
+
+asr:
+  min_avg_logprob: -1.0               # ОПТ-11: фильтр ненадёжных реплик
+  cross_check:                        # ОПТ-4
+    enabled: false
+    base_url: ""                      # OpenAI-совместимый /audio/transcriptions
+    api_key_env: "HAYEREN_ASR_KEY"
+    model: "whisper-large-v3"
+    timeout_s: 20
+    max_distance: 0.0                 # 0 — точное совпадение; 0.15 — послабление
+
+tts:
+  premium:                            # ОПТ-6
+    enabled: false
+    provider: ""                      # elevenlabs | openai | azure
+    base_url: ""
+    api_key_env: "HAYEREN_TTS_KEY"
+    voice: ""
+    model: ""

@@ -213,6 +213,7 @@ class LanguagePack:
         self._vot_zones = _load_vot_zones(root, manifest)
         self.lexicon = Lexicon(data_dir / "lexicon.sqlite")
         self._g2p: Any | None = None
+        self._g2p_cache: Any | None = None
 
     # --- языковые данные ---------------------------------------------------
 
@@ -222,10 +223,19 @@ class LanguagePack:
         Импорт локальный: модуль данных не должен зависеть от движка на уровне файла.
         """
         if self._g2p is None:
-            from core.analysis.g2p import EspeakG2P
+            from core.analysis.g2p import CachedG2P, EspeakG2P
 
-            self._g2p = EspeakG2P(self)
+            engine = EspeakG2P(self)
+            if self._g2p_cache is not None:
+                version = f"{self.code}:{self.manifest.get('version', '0')}"
+                engine = CachedG2P(engine, self._g2p_cache, version)
+            self._g2p = engine
         return self._g2p
+
+    def attach_g2p_cache(self, cache) -> None:
+        """Подключить хранилище кэша G2P (ОПТ-9). Вызывается до первого g2p()."""
+        self._g2p_cache = cache
+        self._g2p = None
 
     def contrasts(self, l1: str | None = None) -> ContrastMapImpl:
         if l1 not in (None, self.l1):

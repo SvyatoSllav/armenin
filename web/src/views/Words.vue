@@ -37,6 +37,8 @@ function reset() {
   revealed.value = false
   correct.value = null
   report.value = null
+  repeatNeeded.value = false
+  firstAttempt.value = null
 }
 
 function listen(rate = 1) {
@@ -72,11 +74,20 @@ async function rate(rating) {
   }
 }
 
+const repeatNeeded = ref(false)
+const firstAttempt = ref(null)
+
 async function submitSpeech(blob) {
   busy.value = true
   try {
-    report.value = await api.upload('/api/attempts', blob, { card_id: task.value.card_id })
-    revealed.value = true
+    // ОПТ-12: если сервер просит вторую попытку, вердикты усредняются по двум.
+    report.value = await api.upload('/api/attempts', blob, {
+      card_id: task.value.card_id,
+      previous_attempt_id: firstAttempt.value,
+    })
+    repeatNeeded.value = !!report.value.repeat_needed
+    firstAttempt.value = repeatNeeded.value ? report.value.attempt_id : null
+    revealed.value = !repeatNeeded.value
   } catch (e) {
     error.value = e.message
   } finally {
@@ -151,8 +162,16 @@ async function acceptSpeech() {
         <template v-else>
           <p class="word">{{ task.translation }}</p>
           <p class="hy word">{{ task.word }}</p>
-          <Recorder label="Произнести" :busy="busy" @recorded="submitSpeech" @error="error = $event" />
-          <Analysis v-if="report" :report="report" :reference-ref="task.audio_ref" />
+          <Recorder
+            :label="repeatNeeded ? 'Сказать ещё раз' : 'Произнести'"
+            :busy="busy"
+            @recorded="submitSpeech"
+            @error="error = $event"
+          />
+          <p v-if="repeatNeeded" class="muted">
+            Скажите слово ещё раз — замечание засчитывается только если повторится.
+          </p>
+          <Analysis v-if="report && !repeatNeeded" :report="report" :reference-ref="task.audio_ref" />
         </template>
 
         <template v-if="revealed">
